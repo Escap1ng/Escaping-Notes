@@ -16,7 +16,7 @@
 | `hero-load-order.svg` · `hero-load-order-light.svg` | 手写深 / 浅两版；刊头首帧显影取自 `HorizonHero.vue`（`heroIn` 初值 true，不等照片），其余次序与数值取自 `src/lib/hero.js`（`whenHeroReady` 的 load/error/20s 兜底）、`HorizonHero.vue`（0.24s 淡入、36px 替身、0.9s 星轨淡入）、`site.css`（≤720px 1800px 重采样）、`StarTrails.vue`（`RETURN_HOLD=240`）与 `App.vue`（底片一律等首屏照片：桌面 load 完即取、手机再等首滚）；泳道长度表次序、不表毫秒 | 改首屏排程时手改，两版一起 |
 | `ring-rework.svg` · `ring-rework-light.svg` | 手写深 / 浅两版；返工前后亮星位置的示意，数值取自 `docs/design.md` §3.1（R=0.996 / 相关 0.998→0.205 / `EXPOSURE_DEG=64`）；点位是示意排布，非逐根复算 | 改星等分层或曝光口径时手改，两版一起 |
 
-两版配色分别照抄 `site.css` §2（深色）/ §3（浅色）的 `--ink-1` / `--text-0` / `--text-1` / `--cold` / `--hot`；改主题令牌时两版都要跟。
+示意图统一 920 宽：无衬线标签、1px 内框、扁平色块，深浅两版只换颜色。色值跟 `site.css` §2（深色）/ §3（浅色）走——地 `#0b0e16` / `#f7f5f0`，字 `#f2efe7` / `#14202f`，冷 `#8ec9ff` / `#1d4ed8`，热 `#ff7a5c` / `#9a3412`；改主题令牌时两版一起改。
 
 > 旧的星轨首图 `hero-deep-space.png` / `hero-paper.png` 已不再被 README 引用，2026-11-23 起由实景标题图取代。
 > `ART_HERO=1 npm run art:build` 仍能重出那两张横幅，是否保留这条分支待定；别再把它们当标题图用。

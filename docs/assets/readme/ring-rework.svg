@@ -1,52 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 360" width="920" height="360" role="img" aria-label="The ring rework, schematic: before, magnitude was the complement of the angle sequence so bright stars clustered in one 45-degree sector and radius tracked angle into a spiral; after, per-count quotas and evenly spread angles give concentric rings">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="920" height="400" role="img" aria-label="The ring rework, schematic: before, bright stars clustered in one 45-degree sector and radius tracked angle into a spiral; after, bright stars spread round the circle as concentric rings">
   <defs>
     <style>
-      text { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; fill: #f4f1ea; }
-      .t { font-size: 12.5px; }
-      .s { font-size: 11px; fill: #8f8c96; }
-      .h { font-size: 14px; fill: #8ec9ff; }
-      .guide { stroke: #f4f1ea; stroke-opacity: .10; fill: none; }
-      .bright { fill: #ffd9a0; }
-      .mid { fill: #8ec9ff; fill-opacity: .55; }
+      text { font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: #f2efe7; }
+      .eyebrow { font-size: 9.5px; letter-spacing: .18em; fill: #9aa5b5; }
+      .title { font-size: 20px; font-weight: 600; }
+      .sub { font-size: 11.5px; fill: #9aa5b5; }
+      .cap { font-size: 10.5px; letter-spacing: .14em; fill: #9aa5b5; }
+      .metric { font-size: 11.5px; fill: #9aa5b5; }
+      .guide { stroke: #f2efe7; stroke-opacity: .1; fill: none; }
+      .star { fill: #ffd9a0; }
+      .sector { fill: #ff7a5c; fill-opacity: .07; stroke: #ff7a5c; stroke-opacity: .4; stroke-dasharray: 3 4; }
+      .frame { fill: none; stroke: #f2efe7; stroke-opacity: .1; }
     </style>
   </defs>
 
-  <rect width="920" height="360" fill="#141821"/>
-  <text class="h" x="60" y="30">the ring rework — bright-star positions, before / after (schematic)</text>
-  <text class="s" x="60" y="48">measurements from docs/design.md §3.1 · dots are bright-tier stars, guides are concentric radii</text>
+  <rect width="920" height="400" fill="#0b0e16"/>
+  <rect class="frame" x="20.5" y="20.5" width="879" height="359"/>
 
-  <!-- before -->
-  <text class="t" x="120" y="76">before</text>
-  <circle class="guide" cx="230" cy="190" r="36"/>
-  <circle class="guide" cx="230" cy="190" r="66"/>
-  <circle class="guide" cx="230" cy="190" r="96"/>
-  <circle class="guide" cx="230" cy="190" r="114"/>
-  <path d="M230 190 L344 190 A114 114 0 0 1 313 268 Z" fill="#ff5c39" fill-opacity=".08" stroke="#ff5c39" stroke-opacity=".35" stroke-dasharray="4 4"/>
-  <g class="bright">
-    <circle cx="244.2" cy="192.5" r="3.4"/><circle cx="252.8" cy="195.3" r="3.4"/>
-    <circle cx="261.2" cy="198.9" r="3.4"/><circle cx="269.1" cy="203.5" r="3.4"/>
-    <circle cx="276.7" cy="208.9" r="3.4"/><circle cx="283.8" cy="215.1" r="3.4"/>
-    <circle cx="290.4" cy="222.1" r="3.4"/><circle cx="296.4" cy="229.9" r="3.4"/>
-    <circle cx="301.6" cy="238.3" r="3.4"/><circle cx="306.2" cy="247.4" r="3.4"/>
-    <circle cx="309.9" cy="257.1" r="3.4"/><circle cx="312.9" cy="267.3" r="3.4"/>
-  </g>
-  <text class="s" x="120" y="322">tier = (i·0.381966)%1 = complement of the angle sequence:</text>
-  <text class="s" x="120" y="337">bright R=0.996 in one 45° sector · radius tracks angle (0.998) = a spiral</text>
+  <text class="eyebrow" x="56" y="48">INTERFACE · STAR TRAILS</text>
+  <text class="title" x="56" y="78">The ring rework</text>
+  <text class="sub" x="56" y="99">Bright-tier positions before and after; guides are equal radii.</text>
 
-  <!-- after -->
-  <text class="t" x="580" y="76">after</text>
-  <circle class="guide" cx="690" cy="190" r="36"/>
-  <circle class="guide" cx="690" cy="190" r="66"/>
-  <circle class="guide" cx="690" cy="190" r="96"/>
-  <circle class="guide" cx="690" cy="190" r="114"/>
-  <g class="bright">
-    <circle cx="786" cy="190" r="3.4"/><circle cx="747.2" cy="223" r="3.4"/>
-    <circle cx="747" cy="288.9" r="3.4"/><circle cx="690" cy="226" r="3.4"/>
-    <circle cx="642" cy="273.1" r="3.4"/><circle cx="632.8" cy="223" r="3.4"/>
-    <circle cx="576" cy="190" r="3.4"/><circle cx="658.8" cy="172" r="3.4"/>
-    <circle cx="642" cy="106.9" r="3.4"/><circle cx="690" cy="124" r="3.4"/>
-    <circle cx="747" cy="91.1" r="3.4"/><circle cx="721.2" cy="172" r="3.4"/>
+  <text class="cap" x="230" y="128" text-anchor="middle">BEFORE</text>
+  <circle class="guide" cx="230" cy="220" r="36"/>
+  <circle class="guide" cx="230" cy="220" r="66"/>
+  <circle class="guide" cx="230" cy="220" r="96"/>
+  <circle class="guide" cx="230" cy="220" r="114"/>
+  <path class="sector" d="M230 220 L344 220 A114 114 0 0 1 313 298 Z"/>
+  <g class="star">
+    <circle cx="244.2" cy="222.5" r="4"/><circle cx="252.8" cy="225.3" r="4"/>
+    <circle cx="261.2" cy="228.9" r="4"/><circle cx="269.1" cy="233.5" r="4"/>
+    <circle cx="276.7" cy="238.9" r="4"/><circle cx="283.8" cy="245.1" r="4"/>
+    <circle cx="290.4" cy="252.1" r="4"/><circle cx="296.4" cy="259.9" r="4"/>
+    <circle cx="301.6" cy="268.3" r="4"/><circle cx="306.2" cy="277.4" r="4"/>
+    <circle cx="309.9" cy="287.1" r="4"/><circle cx="312.9" cy="297.3" r="4"/>
   </g>
-  <text class="s" x="580" y="322">per-count quota + evenly spread start angles + coprime step:</text>
-  <text class="s" x="580" y="337">bright spread round the circle · radius/angle corr 0.205 · one shared 64° exposure</text>
+  <text class="metric" x="108" y="352">Bright <tspan font-weight="600" fill="#f2efe7">R = 0.996</tspan> · all 12 in one 45° sector</text>
+  <text class="metric" x="108" y="368">Radius tracks angle · <tspan font-weight="600" fill="#f2efe7">corr 0.998</tspan> → a spiral</text>
+
+  <text class="cap" x="690" y="128" text-anchor="middle">AFTER</text>
+  <circle class="guide" cx="690" cy="220" r="36"/>
+  <circle class="guide" cx="690" cy="220" r="66"/>
+  <circle class="guide" cx="690" cy="220" r="96"/>
+  <circle class="guide" cx="690" cy="220" r="114"/>
+  <g class="star">
+    <circle cx="786" cy="220" r="4"/><circle cx="747.2" cy="253" r="4"/>
+    <circle cx="747" cy="318.9" r="4"/><circle cx="690" cy="256" r="4"/>
+    <circle cx="642" cy="303.1" r="4"/><circle cx="632.8" cy="253" r="4"/>
+    <circle cx="576" cy="220" r="4"/><circle cx="658.8" cy="202" r="4"/>
+    <circle cx="642" cy="136.9" r="4"/><circle cx="690" cy="154" r="4"/>
+    <circle cx="747" cy="121.1" r="4"/><circle cx="721.2" cy="202" r="4"/>
+  </g>
+  <text class="metric" x="568" y="352">Quota <tspan font-weight="600" fill="#f2efe7">24 / 60 / 16</tspan> · even start angles</text>
+  <text class="metric" x="568" y="368"><tspan font-weight="600" fill="#f2efe7">Corr 0.205</tspan> · shared 64° exposure</text>
 </svg>
