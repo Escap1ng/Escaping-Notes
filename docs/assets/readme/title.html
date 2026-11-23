@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- README 标题图的源文件。改完跑 `npm run title:build`（scripts/build_readme_title.ps1）：
+     无头 Edge 按 2000×714 截两版，再转成 JPEG。底图取站点首屏同一张地景，
+     刊头用站内同一支 Playfair Display 700 与同一条字距，不画拉丁语铭牌。 -->
+<meta charset="utf-8">
+<title>README title card</title>
+<style>
+  @font-face {
+    font-family: 'EN Didone';
+    src: url('../../../src/assets/fonts/en-display-didone-700.woff2') format('woff2');
+    font-weight: 700;
+    font-display: block;
+  }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 2000px; height: 714px; overflow: hidden; }
+  .card {
+    position: relative;
+    width: 2000px;
+    height: 714px;
+    background: var(--bg) center/cover no-repeat;
+    color: var(--fg);
+  }
+  html[data-v='dark'] .card {
+    --bg: url('../../../public/plates/plate-hero-deep.jpg');
+    --fg: #f4f1e9;
+    --sub: rgba(244, 241, 233, 0.8);
+    --rule: rgba(244, 241, 233, 0.45);
+    --sweep:
+      linear-gradient(180deg, rgba(6, 9, 16, 0.35) 0%, transparent 30%, rgba(6, 9, 16, 0.38) 66%, rgba(6, 9, 16, 0.86) 100%),
+      linear-gradient(90deg, rgba(6, 9, 16, 0.74) 0%, rgba(6, 9, 16, 0.32) 42%, transparent 66%);
+  }
+  html[data-v='light'] .card {
+    --bg: url('../../../public/plates/plate-hero.jpg');
+    --fg: #14202f;
+    --sub: rgba(20, 32, 47, 0.85);
+    --rule: rgba(20, 32, 47, 0.35);
+    --sweep:
+      linear-gradient(180deg, rgba(250, 248, 243, 0.32) 0%, transparent 28%, rgba(250, 248, 243, 0.45) 64%, rgba(250, 248, 243, 0.95) 100%),
+      linear-gradient(90deg, rgba(250, 248, 243, 0.8) 0%, rgba(250, 248, 243, 0.4) 42%, transparent 66%);
+  }
+  .veil { position: absolute; inset: 0; background: var(--sweep); }
+  .frame { position: absolute; inset: 33px; border: 1px solid var(--rule); }
+  .lock { position: absolute; left: 122px; bottom: 100px; text-align: left; }
+  .eyebrow {
+    font: 600 23px/1 Georgia, 'Times New Roman', serif;
+    letter-spacing: 0.34em;
+    text-indent: 0.34em;
+    color: var(--sub);
+    margin-bottom: 26px;
+  }
+  .word {
+    font-family: 'EN Didone', 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    font-size: 76px;
+    letter-spacing: 0.25em;
+    text-indent: 0.25em;
+    white-space: nowrap;
+    color: var(--fg);
+    -webkit-text-stroke: 0.65px currentColor;
+    text-shadow: 0 2px 30px rgba(0, 0, 0, 0.3);
+  }
+  .rule { width: 133px; height: 1px; background: var(--rule); margin-top: 28px; }
+</style>
+<script>
+  if (location.hash === '#dark') document.documentElement.dataset.v = 'dark'
+  else document.documentElement.dataset.v = 'light'
+</script>
+<div class="card">
+  <div class="veil"></div>
+  <div class="frame"></div>
+  <div class="lock">
+    <div class="eyebrow">逃逸笔记</div>
+    <div class="word">ESCAPING NOTES</div>
+    <div class="rule"></div>
+  </div>
+</div>

@@ -14,6 +14,7 @@
   "font:build:didone": "node scripts/build_font_didone.mjs",
   "og:build": "node scripts/build_seo.mjs --og",
   "art:build": "node scripts/build_readme_art.mjs",
+  "title:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build_readme_title.ps1",
   "bg:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build_plate_bg.ps1",
   "cover:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build_post_covers.ps1",
   "seo:build": "node scripts/build_seo.mjs",
