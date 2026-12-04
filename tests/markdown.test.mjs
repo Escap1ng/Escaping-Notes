@@ -96,6 +96,18 @@ test('加粗/斜体/行内代码/图片的产出形态', () => {
   assert.ok(html('![图](/a.png)').includes('<img src="/a.png" alt="图" loading="lazy" decoding="async" />'))
 })
 
+test('行内代码是字面量：里面的强调与链接写法不再被解析', () => {
+  assert.equal(html('`**bold**`'), '<p><code>**bold**</code></p>')
+  assert.equal(html('`*斜*`'), '<p><code>*斜*</code></p>')
+  assert.equal(html('`[x](https://e.c/)`'), '<p><code>[x](https://e.c/)</code></p>')
+  assert.equal(html('`![x](a.png)`'), '<p><code>![x](a.png)</code></p>')
+  assert.equal(
+    html('前 **粗** `**字面**` 后 *斜*'),
+    '<p>前 <strong>粗</strong> <code>**字面**</code> 后 <em>斜</em></p>',
+    '码外的强调照常渲染',
+  )
+})
+
 test('段内软换行成 <br />，空行分段', () => {
   assert.equal(html('上\n下'), '<p>上<br />下</p>')
   assert.equal(html('甲\n\n乙'), '<p>甲</p>\n<p>乙</p>')

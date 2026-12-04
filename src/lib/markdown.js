@@ -21,9 +21,8 @@ function safeHref(u) {
   return /^[#./]/.test(s) || s.startsWith('//') || SAFE_SCHEME.test(s)
 }
 
-function inline(s) {
-  return esc(s)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
+const spans = (s) =>
+  s
     .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, url) =>
       safeHref(url) ? `<img src="${url}" alt="${alt}" loading="lazy" decoding="async" />` : alt,
     )
@@ -32,6 +31,13 @@ function inline(s) {
     )
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+
+function inline(s) {
+  // 先按反引号切段（奇数段=码内），强调/链接只作用于码外——否则 `**bold**` 这类字面量会被再解析
+  return esc(s)
+    .split(/`([^`]+)`/g)
+    .map((part, i) => (i % 2 ? `<code>${part}</code>` : spans(part)))
+    .join('')
 }
 
 /* ---------------- 表格 ---------------- */
