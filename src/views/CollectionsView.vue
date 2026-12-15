@@ -1,11 +1,11 @@
 <script setup>
-// 合集总览：顶层合集各占一段，段内摊开它的子合集与直接收录的文章。
+// 合集总览：一卷一张底卡（与首页章节底卡同构），卷头负责"这是谁"，
+// 卷内子合集与直接收录的文章统一走行式，不再摊两列卡片墙。
 // 层级只由 src/data/collections.js 的 parent 决定；这里不判断深度，只渲染顶层。
 import { computed, onMounted, ref } from 'vue'
 import { content } from '../data/index.js'
 import { loadPosts } from '../lib/posts.js'
 import { childrenOf, collectionHref, directPostsOf, postsOf, rootsOf, subtreeOf } from '../lib/collections.js'
-import { onLens } from '../lib/lens.js'
 import { N, navLabel } from '../data/narrative.js'
 
 const posts = ref([])
@@ -43,7 +43,7 @@ function tally(c) {
     </header>
 
     <div class="volumes">
-      <article v-for="(c, i) in roots" :key="c.slug" class="volume">
+      <article v-for="(c, i) in roots" :key="c.slug" class="en-card volume">
         <header class="vol-head">
           <span class="vol-no en-mono" aria-hidden="true">{{ pad(i + 1) }}</span>
           <div class="vol-main">
@@ -55,23 +55,25 @@ function tally(c) {
           <span class="vol-tally en-mono">{{ tally(c) }}</span>
         </header>
 
-        <ul v-if="kidsOf(c).length || directOf(c).length" class="branches">
+        <ul v-if="kidsOf(c).length || directOf(c).length" class="rows">
           <li v-for="k in kidsOf(c)" :key="k.slug">
-            <RouterLink class="en-card en-lens branch" :to="collectionHref(k.slug)" @pointermove="onLens">
-              <span class="bar" aria-hidden="true"></span>
-              <span class="branch-k en-mono">{{ postLabel(k.slug) }}</span>
-              <span class="branch-ttl">{{ k.title }}</span>
-              <span class="branch-sum">{{ k.summary }}</span>
-              <span class="branch-go" aria-hidden="true">→</span>
+            <RouterLink class="row" :to="collectionHref(k.slug)">
+              <span class="row-k en-mono">{{ postLabel(k.slug) }}</span>
+              <span class="row-body">
+                <span class="row-ttl">{{ k.title }}</span>
+                <span class="row-sum">{{ k.summary }}</span>
+              </span>
+              <span class="row-go" aria-hidden="true">→</span>
             </RouterLink>
           </li>
           <li v-for="p in directOf(c)" :key="p.slug">
-            <RouterLink class="en-card en-lens branch" :to="p.url" @pointermove="onLens">
-              <span class="bar" aria-hidden="true"></span>
-              <span class="branch-k en-mono">{{ p.date }} · {{ p.minutes }} 分钟</span>
-              <span class="branch-ttl">{{ p.title }}</span>
-              <span class="branch-sum">{{ p.summary }}</span>
-              <span class="branch-go" aria-hidden="true">→</span>
+            <RouterLink class="row" :to="p.url">
+              <span class="row-k en-mono">{{ p.date }} · {{ p.minutes }} 分钟</span>
+              <span class="row-body">
+                <span class="row-ttl">{{ p.title }}</span>
+                <span class="row-sum">{{ p.summary }}</span>
+              </span>
+              <span class="row-go" aria-hidden="true">→</span>
             </RouterLink>
           </li>
         </ul>
@@ -92,17 +94,22 @@ function tally(c) {
 .volumes {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-3);
 }
 
-/* 顶层合集是一段，不套外卡：段头负责"这是谁"，下面的卡片负责"往哪走" */
+/* 卷卡走 .en-card 卡面（边/角/底/hover 同一组令牌），这里只收形态：
+   不撑 210px、内边距四边同档，卷头与行之间靠留白分层，不发丝线 */
+.volume {
+  min-height: 0;
+  gap: var(--space-2);
+  padding: var(--card-pad-lg);
+}
+
 .vol-head {
   display: grid;
   grid-template-columns: 3.2rem minmax(0, 1fr) auto;
   gap: var(--space-2);
   align-items: start;
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--line);
 }
 
 .vol-no {
@@ -149,41 +156,54 @@ function tally(c) {
   padding-top: 12px;
   font-size: var(--fs-3xs);
   white-space: nowrap;
-}
-
-.branches {
-  list-style: none;
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  /* 与 /blog 的卡片墙同一条：单列时各占一行，长短卡不在窄屏错落 */
-  grid-auto-rows: 1fr;
-  gap: var(--space-2);
-}
-
-.branches > li {
-  display: flex;
-}
-
-/* 卡面（边/角/底/hover/内边距）走 .en-card，这里只定内部排版与高度 */
-.branch {
-  flex: 1;
-  min-width: 0;
-  min-height: 176px;
-  padding-right: calc(var(--card-pad-lg) + 20px);
-}
-
-.branch-k {
-  font-size: var(--fs-3xs);
   color: var(--text-1);
 }
 
-.branch-ttl {
-  position: relative;
-  z-index: 1;
+/* 卷内行式与首页章节里的行同一套语法：不逐条包卡，hover 铺一行 5% 底色。
+   左小字（子合集=篇数，文章=日期·分钟）、中标题+一行简介、右箭头 */
+.rows {
+  list-style: none;
+  margin: 0 calc(var(--space-1) * -1);
+  padding: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: calc(var(--space-1) * 1.5) var(--space-1);
+  border-radius: var(--r-sm);
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--dur-fast);
+}
+
+.row:hover {
+  background: color-mix(in srgb, var(--text-0) 5%, transparent);
+}
+
+.row-k {
+  font-size: var(--fs-3xs);
+  color: var(--text-1);
+  white-space: nowrap;
+  transition: color var(--dur-fast);
+}
+
+.row:hover .row-k {
+  color: var(--cold);
+}
+
+.row-body {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-1) / 2);
+  min-width: 0;
+}
+
+.row-ttl {
   font-family: var(--font-display);
-  font-size: clamp(20px, 2.6vw, 26px);
+  font-size: clamp(19px, 2.2vw, 24px);
   font-weight: var(--fw-bold);
   line-height: var(--lh-tight);
   letter-spacing: -0.01em;
@@ -191,49 +211,35 @@ function tally(c) {
   transition: color var(--dur-fast), transform var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.branch:hover .branch-ttl {
+.row:hover .row-ttl {
   color: var(--cold);
   transform: translateX(var(--nudge));
 }
 
-.branch-sum {
-  position: relative;
-  z-index: 1;
-  margin-top: auto;
+.row-sum {
   font-family: var(--font-serif);
   font-size: var(--fs-sm);
   line-height: var(--lh-normal);
   color: var(--text-1);
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.branch-go {
-  position: absolute;
-  right: var(--card-pad-lg);
-  bottom: var(--card-pad);
+.row-go {
   color: var(--cold);
   transition: transform var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.branch:hover .branch-go {
+.row:hover .row-go {
   transform: translateX(var(--nudge));
 }
 
 .empty {
-  margin: var(--space-2) 0 0;
-  padding: var(--card-pad-lg);
-  border: 1px solid var(--card-brd);
-  border-radius: var(--r-md);
-}
-
-@media (max-width: 880px) {
-  .branches {
-    grid-template-columns: 1fr;
-  }
+  margin: 0;
+  color: var(--text-1);
 }
 
 @media (max-width: 720px) {
@@ -244,11 +250,20 @@ function tally(c) {
     grid-column: 2;
     padding-top: 0;
   }
+
+  /* 左小字与正文并排只剩一行几个字：小字整行换到标题之上 */
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(var(--space-1) / 2);
+  }
+  .row-go {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .branch:hover .branch-ttl,
-  .branch:hover .branch-go {
+  .row:hover .row-ttl,
+  .row:hover .row-go {
     transform: none;
   }
 }

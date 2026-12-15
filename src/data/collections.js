@@ -29,4 +29,10 @@ export const collections = [
     summary: '从跑通一个循环，到接上工具和评测，再到多 Agent、协议与安全。',
     order: 2,
   },
+  {
+    slug: 'local-models',
+    title: '本地模型实测',
+    summary: '开源模型在本机跑通：规格、实测数字，以及踩过的坑。',
+    order: 3,
+  },
 ]

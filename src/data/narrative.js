@@ -53,9 +53,13 @@ export const N = {
     about: '博客的制作者。',
   },
 
-  // 动态时间线里文章自动条目的前缀（标题由 src/lib/feed.js 拼上去）
+  // 动态时间线里文章自动条目的前缀（标题由 src/lib/feed.js 拼上去）。
+  // all / posts / notes 是 /updates 的筛选签与条目类型小标；首页抽屉只读 post。
   feed: {
     post: '新文上线',
+    all: '全部',
+    posts: '文章',
+    notes: '手记',
   },
 
   // 合集（/collections）：树由 src/data/collections.js 定，这里只放界面读得懂的说法。

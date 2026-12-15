@@ -3,7 +3,7 @@
 // 手写一条「第 N 篇正文上线」也会和自动条目重复。合并只走 src/lib/feed.js 一处。
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mergeFeed } from '../src/lib/feed.js'
+import { groupFeed, mergeFeed } from '../src/lib/feed.js'
 import { N } from '../src/data/narrative.js'
 
 const posts = [
@@ -49,4 +49,42 @@ test('空输入不炸，同一天的手写条目 key 仍唯一', () => {
     []
   )
   assert.equal(new Set(feed.map((e) => e.key)).size, 2)
+})
+
+// /updates 的文章行直接排《标题》，不再复用首页那句「新文上线：…」前缀，
+// 所以条目除了拼好的 text 还要带上原标题（首页仍读 text，两页互不影响）。
+test('文章条目带原标题 title', () => {
+  const post = mergeFeed([], posts).find((e) => e.kind === 'post' && e.to === '/blog/newer')
+  assert.equal(post.title, '新文')
+})
+
+// 按月分组：组序与组内顺序都保持 feed 原序（新的在前），key 是 YYYY-MM。
+// 为什么进 lib：首页与 /updates 共用 mergeFeed，分组若写在视图里，
+// 下一个人很容易按「日期字符串前 7 位」另抄一套口径。
+test('groupFeed 按月分组，保持原序', () => {
+  const feed = mergeFeed(notes, posts)
+  const groups = groupFeed(feed)
+  assert.deepEqual(
+    groups.map((g) => g.key),
+    ['2026-10', '2026-09']
+  )
+  assert.equal(groups[0].year, '2026')
+  assert.equal(groups[0].month, '10')
+  assert.deepEqual(
+    groups[0].items.map((e) => e.date),
+    ['2026-10-19', '2026-10-10', '2026-10-10']
+  )
+  assert.deepEqual(groups[1].items.map((e) => e.date), ['2026-09-01'])
+})
+
+test('groupFeed 跨年同月不并组；空输入返回空数组', () => {
+  const feed = [
+    { key: 'a', date: '2026-01-15' },
+    { key: 'b', date: '2025-01-20' },
+  ]
+  assert.deepEqual(
+    groupFeed(feed).map((g) => g.key),
+    ['2026-01', '2025-01']
+  )
+  assert.deepEqual(groupFeed([]), [])
 })
