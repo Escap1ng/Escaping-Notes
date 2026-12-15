@@ -293,6 +293,9 @@ html:root:not([data-theme='out']) {
      hover / 选中 / 下划线保留 --cold 那枚亮蓝（压得住）。消费方在 SiteHeader 的 .plate 规则。 */
   --plate-hdr: var(--text-0);
   --plate-fg: var(--cold);
+  --hero-cue: var(--text-0);
+  --hero-cue-accent: var(--cold);
+  --hero-cue-shadow: rgba(11, 14, 22, 0.65);
   --hero-img: url('/plates/plate-hero-deep.jpg'); /* 首屏的地景底：与亮色同一座山（同一取景的压暗版），星轨以 lighter 叠在它上面 */
   --hero-img-sm: url('/plates/plate-hero-deep-sm.jpg'); /* 手机档：同取景 1800px 重采样，0.90MB → 0.06MB */
   /* 首屏第一帧的替身：36px 宽的模糊底（0.46KB data URI）随样式表一起到，真图不透明、load 完自然盖住 */
@@ -351,8 +354,13 @@ html:root[data-theme='out'] {
   --plate-img-sm: url('/plates/plate-bg-paper4-sm.jpg'); /* 手机档：1280px 重采样；底片运行时糊 12px，降采样看不出来 */
   /* 次级页未吸顶顶栏的字色（压在底片上）：paper4 顶带暗（p50 亮度 0.014），整条落纸色，
      --cold 亮蓝压上去只有 1.8:1 所以也不在 hover / 选中档。消费方在 SiteHeader 的 .plate 规则。 */
-  --plate-hdr: var(--ink-0);
-  --plate-fg: var(--ink-0);
+  /* 临时测试：浅色不再压照片底片，顶栏未吸顶时按普通墨色字落在近白页底上 */
+  --plate-hdr: var(--text-0);
+  --plate-fg: var(--cold);
+  /* 首屏地景仍在，下滑提示压在暗山体上保持浅色（与 --ink-0 同值，但语义独立） */
+  --hero-cue: #f2f5f9;
+  --hero-cue-accent: #f2f5f9;
+  --hero-cue-shadow: rgba(11, 14, 22, 0.78);
   --hero-img: url('/plates/plate-hero.jpg'); /* 首屏的地景底：亮色下墨色星轨以 source-over 压在它上面。暗色是同一张取景的压暗版（plate-hero-deep），两套共用一条山脊折线 */
   --hero-img-sm: url('/plates/plate-hero-sm.jpg'); /* 手机档：同取景 1800px 重采样，1.45MB → 0.09MB */
   /* 首屏第一帧的替身：36px 宽的模糊底（0.52KB data URI）随样式表一起到，真图不透明、load 完自然盖住 */

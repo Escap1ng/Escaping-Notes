@@ -233,6 +233,15 @@ html[data-plate-blur] .sub-plate {
   background-image: linear-gradient(to bottom, transparent 52%, var(--ink-0) 100%);
 }
 
+/* 临时测试：浅色背景换成近似白——底片照片与模糊撤下，页面回到 --ink-0 纸白 */
+html:root[data-theme='out'] .sub-plate,
+html:root[data-theme='out'] .sub-plate:not(.live) {
+  inset: 0;
+  background: var(--ink-0);
+  -webkit-filter: none;
+  filter: none;
+}
+
 main {
   position: relative;
   min-height: calc(100vh - 128px);

@@ -11,9 +11,11 @@ import { whenHeroReady } from '../lib/hero.js'
    （那会儿下行基本闲着，小块 JS 抢不动照片的带宽），闸门开时 loader 的 import 命中模块缓存，
    星轨省一个块的往返。隐藏页里 rAF 不推进，星轨就停在"未挂载"，
    页面可见时再补上，不会抢在照片前面画出一屏无底片的星。 */
+// 临时测试：关闭首页星环（恢复时改回 true）
+const STAR_TRAILS = false
 const StarTrails = defineAsyncComponent(() => import('./StarTrails.vue'))
 // 只预取、不挂载；拒绝在这里吞掉，挂载时 Vue 走同一条 promise 会再报一次
-import('./StarTrails.vue').catch(() => {})
+if (STAR_TRAILS) import('./StarTrails.vue').catch(() => {})
 const stars = ref(false)
 // 地景图默认透明，等 whenHeroReady() 后再淡入；替身（.hero-lqip）垫在下面，
 // 于是照片是从一层模糊山影里"对焦"出来的。闸门带 error/20s 超时兜底，不会永远藏着。
@@ -59,6 +61,7 @@ onMounted(() => {
   // 隐藏文档里 rAF 不推进（内置 / 无头 surface 就是这一类），这时直接挂，别把星轨永远扣在门外。
   whenHeroReady().then(() => {
     plateReady.value = true // 只有地景对焦等这道闸门；刊头已在首帧显影（见 heroIn）
+    if (!STAR_TRAILS) return
     if (document.visibilityState === 'hidden') stars.value = true
     else requestAnimationFrame(() => (stars.value = true))
   })
@@ -90,13 +93,12 @@ onUnmounted(() => {
       <p v-if="content.site.motto" class="hero-motto">{{ content.site.motto }}</p>
     </div>
 
-    <!-- 下滑提示（2026-11-17 第四版）：小字标签 + 一道垂线 + 一颗沿线下滑的星。
-         圆盘那三版都否了（实心像贴纸 / 裸细环看不清 / 加卡面成平庸悬浮钮）——
-         这版不做容器，做一条"曝光还在往下走"的轨迹，与刊头的碑刻感同族。
+    <!-- 下滑提示（2026-12-15 第五版）：小字标签 + 两枚错峰下沉的折线箭头。
+         不做容器（前四版圆盘/卡面/垂线星点都否了），方向直接由箭头说出。
          可点（平滑滚到折线以下），随 --shift 淡出 -->
     <button class="scroll-cue" type="button" :aria-label="N.hero.scroll" @click="scrollDown">
       <span class="cue-label" aria-hidden="true">{{ N.hero.scroll }}</span>
-      <span class="cue-track" aria-hidden="true"><span class="cue-star"></span></span>
+      <span class="cue-chev" aria-hidden="true"><i></i><i></i></span>
     </button>
 
   </section>
@@ -354,31 +356,23 @@ onUnmounted(() => {
   text-shadow: 0 1px 14px color-mix(in srgb, var(--ink-0) 45%, transparent);
 }
 
-/* 下滑提示（2026-11-17 第四版，作者「重做」→「太不清楚了」→「还是不好看」）。
-   四版明账，别再回头试：① 52% ink-0 半透盘 + 淡冷细边 → 白贴纸；② 撤盘改裸细弧、
-   次色兑 75% → 亮照片上看不见；③ 整色 text-0 + 2px → 仍「太不清楚」；④ 实底卡面 +
-   饱和冷环 → 清楚了，但成了枚平庸悬浮钮，「还是不好看」。**病根是"圆盘容器"这个形态**：
-   它在星空刊头旁边永远读作控件贴纸，加底更重、去底更虚，两头都不对。
-   这版不做容器：一条 32px 垂线 + 一颗沿线下滑的星 + 一枚等宽小字标签，
-   读作"曝光还在往下走"，是星轨语汇的微缩，与刊头碑刻感同族（编辑部式滚动提示）。
-   **颜色用 --plate-hdr / --plate-fg**：这两枚本就是"压深色底片"专用（次级页顶栏在用），
-   两套主题下都是浅色——首屏底部是深色山体（浅色版也是暗山脊），所以不再赌照片明暗，
-   也不用 --cold（浅色主题那枚深蓝压暗山只有 1.8:1，正是 §8 记过的债）。
-   位置沿用 2026-10-30：右下角，不压折线波峰。透明度挂 --shift：滚过前 1/6 即淡出。
-   热区：整块（标签 + 线）约 40×70，已过 44px 短边兜底的大半，另用 ::after 外撑 6px。 */
+/* 下滑提示（2026-12-15 第五版）：不做容器——等宽小字标签 + 两枚 45° 折线箭头
+   错峰向下步进，读作"继续往下翻"。颜色走 --hero-cue / --hero-cue-accent：首屏底部是
+   暗山体，两主题都是浅色；不再借顶栏的 --plate-*（浅色主题纯白底后顶栏已改落墨色字）。
+   位置沿用右下角，不压折线波峰；透明度挂 --shift，滚过前 1/6 即淡出。
+   热区：整块约 70×22，另用 ::after 外撑 6px 过 44px 短边兜底。 */
 .scroll-cue {
   position: absolute;
   right: var(--space-4);
   bottom: var(--space-4);
   z-index: 2;
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: var(--space-1);
   padding: 0;
   border: 0;
   background: none;
-  color: var(--plate-hdr);
+  color: var(--hero-cue);
   cursor: pointer;
   opacity: calc(1 - var(--shift, 0) * 6);
 }
@@ -389,68 +383,72 @@ onUnmounted(() => {
   inset: -6px;
 }
 
-/* 标签：实测提示区背景平均亮度 76.9（暗山脊），浅色压上去对比充足。
-   **刻意不挂 .en-mono**：那条基元把 color:--text-1（灰）**直接设在这枚元素上**，
-   而浅色原先只写在父钮 .scroll-cue 上、靠继承下来——直接声明永远赢继承，
-   于是标签一直是灰字压暗山。这才是两版「发虚」的真因，不是字号也不是选色。
-   现在颜色显式写在标签自己身上；等宽字族与仪器口径也在这里写一遍
-   （--fs-xs、0.08em、大写），脱离基元后仍是同一档仪器文字。 */
+/* 标签：颜色与等宽字族都显式写在标签自己身上（.en-mono 会把 color:--text-1 直接设在
+   元素上、压掉继承，此前两版标签发虚的真因）。压在暗山脊上，给一点纸色晕托住。 */
 .cue-label {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   font-weight: var(--fw-medium);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--plate-hdr);
-  text-shadow: 0 1px 10px color-mix(in srgb, var(--ink-0) 55%, transparent);
+  color: var(--hero-cue);
+  text-shadow: 0 1px 3px var(--hero-cue-shadow), 0 0 14px var(--hero-cue-shadow);
   transition: color var(--dur-fast);
 }
 
-/* 垂线：上端渐隐、下端实色，读作"轨迹从上方延续下来"。
-   1.5px（不是 1px）：1px 在高分屏缩略观看时几乎消失，实拍第一版就偏细弱 */
-.cue-track {
+/* 双箭头：两枚旋转 45° 的折线，上下各占 9px，沿竖直方向错峰步进 */
+.cue-chev {
   position: relative;
   display: block;
-  width: 1.5px;
-  height: 36px;
-  background: linear-gradient(to bottom, transparent, currentColor 40%);
+  width: 14px;
+  height: 22px;
+  color: var(--hero-cue-accent);
+  filter: drop-shadow(0 1px 3px var(--hero-cue-shadow));
+  transition: translate var(--dur) ease;
 }
 
-/* 星点：5px 实心圆 + 一圈同色微光，沿垂线自上而下滑行。
-   用 --plate-fg（两主题都是浅色）保证在暗山脊上始终是一颗亮星 */
-.cue-star {
+.cue-chev i {
   position: absolute;
   left: 50%;
   top: 0;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  border-radius: 50%;
-  background: var(--plate-fg);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--plate-fg) 75%, transparent);
-  animation: cue-fall 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0;
+  animation: cue-step 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.cue-chev i:last-child {
+  top: 9px;
+  animation-delay: 0.28s;
 }
 
 .scroll-cue:hover .cue-label {
-  color: var(--plate-fg);
+  color: var(--hero-cue-accent);
 }
 
-/* 星点沿线下滑：两端淡入淡出（这里允许——线始终在，不像旧版空圆读成坏了），
-   走完整条 32px 轨迹，读作一次曝光下行 */
-@keyframes cue-fall {
+.scroll-cue:hover .cue-chev {
+  translate: 0 var(--nudge);
+}
+
+/* 箭头沿竖直方向落入视野再淡出：translate 与 transform 分开写，旋转不被动画盖掉 */
+@keyframes cue-step {
   0% {
-    transform: translateY(0);
-    opacity: 0;
+    opacity: 0.35;
+    translate: 0 -2px;
   }
-  25% {
+  30% {
     opacity: 1;
   }
-  75% {
+  70% {
     opacity: 1;
   }
   100% {
-    transform: translateY(31px);
-    opacity: 0;
+    opacity: 0.35;
+    translate: 0 6px;
   }
 }
 
@@ -488,13 +486,15 @@ onUnmounted(() => {
   }
 }
 
-/* 减弱动效：全站那条规则把动画时长压到 0.01ms、只跑一次，星点会停在"滑到底、已淡出"
-   的那一帧上——这里显式停在线中段并给足不透明度，别让整枚提示只剩一条空线。 */
+/* 减弱动效：两枚箭头都不动，靠第一枚压暗、第二枚全亮保留"向下"的层次 */
 @media (prefers-reduced-motion: reduce) {
-  .cue-star {
+  .cue-chev i {
     animation: none;
     opacity: 1;
-    transform: translateY(16px);
+    translate: none;
+  }
+  .cue-chev i:first-child {
+    opacity: 0.45;
   }
 }
 
