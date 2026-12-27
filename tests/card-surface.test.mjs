@@ -52,6 +52,15 @@ test('浮层与吸附页头底色足够实，背后正文不会透成重影', ()
   assert.doesNotMatch(css, /--panel-bg: [^;]*94%/)
 })
 
+test('旧版的实底存储不再压过新的半透明默认', () => {
+  const document = { documentElement: { dataset: {} } }
+  runInNewContext(src('index.html').match(/<script>([\s\S]*?)<\/script>/)[1], {
+    document,
+    localStorage: { getItem: (k) => (k === 'en-card-surface' ? 'solid' : null) },
+  })
+  assert.equal(KEYS.cardSurface, 'en-card-mode')
+  assert.equal(document.documentElement.dataset.cardSurface, undefined)
+})
 test('负向对照：错误首帧档位和纸层分叉确实被识别', () => {
   assert.notEqual(boot('solid'), boot('glass'))
   const css = src('src/styles/site.css')

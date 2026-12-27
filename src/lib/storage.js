@@ -13,8 +13,9 @@ export const KEYS = {
   progress: `${PREFIX}track-progress`, // 播放器上次播放位置（秒，整数）
   blur: `${PREFIX}plate-blur`, // 底片模糊 0–12px（0 = 清晰）。index.html 的首帧内联脚本按同样
   // 的字面量读它，改这里必须同步改那边，否则进页会先清晰一闪。
-  cardSurface: `${PREFIX}card-surface`, // 卡面档位：'solid' 不透底（**默认**）/ 'glass' 半透。同样被
-  // index.html 的首帧内联按字面量读——只有偏离默认档那一档（glass）需要写上属性。
+  cardSurface: `${PREFIX}card-mode`, // 卡面档位：'glass' 半透明（**默认**）/ 'solid' 实底。旧版键名 en-card-surface
+  // 的默认档是 solid，旧存储留着会把改版后的默认半透明盖回实底，所以蓝色重做时换了新键名；
+  // index.html 的首帧内联按字面量读——只有显式选了 solid 才写 data-card-surface。
   // 四处口径（这里的键名、surface.js 的两档值、index.html、site.css 的 [data-card-surface]）
   // 由 tests/card-surface.test.mjs 钉住。
   recentSearch: `${PREFIX}recent-search`, // 搜索卡最近用过的词（JSON 数组，≤6 条，新的在前）。

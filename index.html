@@ -28,7 +28,7 @@
       try {
         const stored = localStorage.getItem('en-theme')
         document.documentElement.dataset.theme = stored === 'well' || stored === 'out' ? stored : 'out'
-        if (localStorage.getItem('en-card-surface') === 'solid') {
+        if (localStorage.getItem('en-card-mode') === 'solid') {
           document.documentElement.dataset.cardSurface = 'solid'
         }
       } catch {
