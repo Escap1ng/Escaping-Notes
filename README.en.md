@@ -28,11 +28,11 @@ A personal blog about technology, design and everyday life.
 
 The home screen is an ice-blue fluid sheet with a centred paper panel: the dot-matrix wordmark `ESCAPING NOTES` and an italic motto, with a "scroll down" cue in the lower right. Every page shares the same fluid layer; secondary pages sit their paper panels directly on top of it.
 
-**The fluid layer** (`src/components/FluidVeil.vue` + `src/lib/fluid.js`) is a fixed WebGL1 canvas. Its fragment shader drives a main ribbon with 3-octave fbm and domain warping, then layers a tide and a bloom colour band over it, strongest at the bottom of the page and fading upward. Each theme supplies four colours (`--fluid-base / --fluid-vein / --fluid-tide / --fluid-bloom`):
+**The fluid layer** (`src/components/FluidVeil.vue` + `src/lib/fluid.js`) is a fixed WebGL1 canvas. Its fragment shader runs two stages of domain warping over 5-octave fbm, then adds fine veins from a high-frequency detail pass and layers the four colours (`u_base / u_vein / u_tide / u_bloom`), strongest at the bottom of the page and fading upward. Each theme supplies four colours (`--fluid-base / --fluid-vein / --fluid-tide / --fluid-bloom`):
 
-- Canvas resolution is capped at `DPR ≤ 1.25`, frames are at least 40ms apart (about 25fps), rendering pauses in hidden tabs and resumes on return, and WebGL context loss/restore re-attaches in pairs
+- Resolution is capped three ways: `DPR ≤ 1.25`, a total-pixel budget of `FLUID_BUDGET = 1.05e6`, and frames at least 40ms apart (about 25fps); rendering pauses in hidden tabs and resumes on return, and WebGL context loss/restore re-attaches in pairs
 - Switching themes interpolates the four colours over roughly 280ms; under `prefers-reduced-motion` only one frame is drawn
-- Without WebGL, or before the first frame, it falls back to `public/fluid-light.webp` / `fluid-deep.webp` (about 11.6KB / 9.2KB). Both are exported from the same shader rendered for one frame in a browser, not painted approximations
+- Without WebGL, or before the first frame, it falls back to `public/fluid-light.webp` / `fluid-deep.webp` (about 37KB / 36KB). Both are exported from the same shader rendered for one frame in a browser, not painted approximations
 
 **The dot-matrix masthead** (`src/components/DotMasthead.vue` + `src/lib/masthead.js`) first typesets the title offscreen in system `Trebuchet MS` 700 (0.055em tracking, vertically centred on the capitals' actual bounding box), then samples it on a grid: a cell becomes a dot when its coverage is ≥ 0.16, and coverage drives both dot radius and opacity. The sampling step follows the panel width as `width / 250` (`width / 100` on the two-line phone layout), so narrow screens do not smear together:
 
@@ -42,7 +42,7 @@ The home screen is an ice-blue fluid sheet with a centred paper panel: the dot-m
 
 Below the hero, the home paper panel is laid out by section: a live "now" clock, then featured posts (first 3), recent updates (first 5, merging hand-written entries and automatic post entries), recent collections (top 3 by latest post) and recent projects (first 3). **One paper card per section, with rows inside** — individual entries are not carded again; the column is 720px wide. The earlier landscape photos, long-exposure star trails and hero preload chain have been retired; the first paint no longer waits on an image LCP.
 
-**The header** pairs a 10-dot ring with a serif site name and a mono author line on the left; six nav links are absolutely centred, with search, theme, player and settings icon buttons on the right. At ≤1280px the nav collapses into a full-screen drawer; at ≤720px the drawer tightens its row spacing so all menu items, quick actions and the footer fit a 390×844 screen without scrolling.
+**The header** carries no graphic mark — just the serif site name "Escaping Notes" with a single cold-coloured period at the end, the only brand sign on the whole site, reading like a sentence that stops once it is finished; six nav links are absolutely centred, with search, theme, player and settings icon buttons on the right. At ≤1280px the nav collapses into a full-screen drawer; at ≤720px the drawer tightens its row spacing so all menu items, quick actions and the footer fit a 390×844 screen without scrolling.
 
 ## Interface
 
@@ -74,7 +74,7 @@ Below the hero, the home paper panel is laid out by section: a live "now" clock,
 
 ### The fluid layer and its static fallback
 
-`App.vue` mounts `FluidVeil` at the bottom of the shell (`position: fixed`, `z-index: 0`), with `main` and the footer above it. The shader's time flow is slower than intuition suggests (`u_time * 0.18`); two fbm layers drift in opposite directions, the main ribbon is cut out with a smoothstepped `sin(phase)`, and the tide and bloom run at lower frequencies. A vertical depth factor then weights the bottom of the page, which is why the colour sits low. `FluidVeil` watches the `data-theme` attribute for changes and reads the four colour tokens; without WebGL it never creates a canvas and the CSS static image stays underneath; after context restore it recompiles the shader and rebuilds the size.
+`App.vue` mounts `FluidVeil` at the bottom of the shell (`position: fixed`, `z-index: 0`), with `main` and the footer above it. The shader's time flow is slower than intuition suggests (`u_time * 0.14`); a first fbm warp pair (`q`) feeds a second warp pair (`r`), the main field is cut from `p + r * 2.8`, and a high-frequency detail pass carries fine veins along the contour `field ≈ 0.5`. A vertical depth factor then weights the bottom of the page, which is why the colour sits low. `FluidVeil` watches the `data-theme` attribute for changes and reads the four colour tokens; without WebGL it never creates a canvas and the CSS static image stays underneath; after context restore it recompiles the shader and rebuilds the size. The renderer caps its canvas by `FLUID_BUDGET` (1.05 megapixels) so the extra octaves stay close to the old GPU cost.
 
 ### The dot-matrix masthead
 

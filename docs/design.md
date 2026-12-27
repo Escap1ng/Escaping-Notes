@@ -31,7 +31,7 @@
 
 > **2026-12-27 蓝色重做**：星轨长曝光整套装置（StarTrails / 地景照片 / 波脊 / 暗带 / 底片模糊）已从运行时下线，`src/lib/{hero,plate,wave,sky,ridge}.js`、`StarTrails.vue` 与 `public/plates/` 成为无消费方的遗留文件，待作者确认后清理。以下 §1 描述现状；§3.1 保留为退役记录。
 
-首页是一块**冰蓝流体纸面**：`FluidVeil.vue` 在 `<html>` 级挂一层 WebGL1 fbm 域扭曲纹理（宽色带向下浓、向上淡，DPR≤1.25、页签隐藏停帧、减弱动效只画一帧），两套主题各配一组 `--fluid-base / --fluid-vein / --fluid-tide / --fluid-bloom`；无 WebGL 或首帧之前退回同着色器烘出的 `fluid-light.webp / fluid-deep.webp`（各 <32KB）。刊头「ESCAPING NOTES」由 `DotMasthead.vue` 用 Trebuchet MS 700 光栅化并按字距手工排布，再按网格采样成**点阵字**（覆盖度决定点径与透明度，极慢 shimmer；404 页同一组件渲染「404」）。顶栏品牌标记是同色 10 点圆环，作者署名与刊头同列。内容坐在**方角、无描边、无投影的半透明纸层**（`--paper-bg`：浅色 55% 白、深色 50% 墨蓝）上，设置卡可翻回实底。列表页（/blog、合集详情）是整页滚动的文章卡片（`.en-card.article`），不设框内滚动或景深模糊。文字是深墨蓝 `#19344f`，日期与读数走等宽，装饰只剩点与箭头。
+首页是一块**冰蓝流体纸面**：`FluidVeil.vue` 在 `<html>` 级挂一层 WebGL1 fbm 纹理（5 倍频 + 两段域扭曲 + 高频细脉络，宽色带向下浓、向上淡，`FLUID_BUDGET = 1.05e6` 像素封顶、DPR≤1.25、页签隐藏停帧、减弱动效只画一帧），两套主题各配一组 `--fluid-base / --fluid-vein / --fluid-tide / --fluid-bloom`；无 WebGL 或首帧之前退回同着色器烘出的 `fluid-light.webp / fluid-deep.webp`（各约 37KB）。刊头「ESCAPING NOTES」由 `DotMasthead.vue` 用 Trebuchet MS 700 光栅化并按字距手工排布，再按网格采样成**点阵字**（覆盖度决定点径与透明度，极慢 shimmer；404 页同一组件渲染「404」）。顶栏品牌只有同色 10 点圆环与衬线「逃逸笔记」四字。内容坐在**方角、无描边、无投影的半透明纸层**（`--paper-bg`：浅色 55% 白、深色 50% 墨蓝）上，设置卡可翻回实底。列表页（/blog、合集详情）是整页滚动的文章卡片（`.en-card.article`），不设框内滚动或景深模糊。文字是深墨蓝 `#19344f`，日期与读数走等宽，装饰只剩点与箭头。
 
 访客一句话复述：**"一个蓝色水纹底、点阵大刊头、纸层排内容的编辑部博客。"**
 
@@ -53,7 +53,7 @@
 
 ### 3.1 长曝光星轨（已整体退役，2026-12-27）
 
-> 本节连同 §3.1.1–§3.4 里讲星轨、地景、波脊与暗带的段落**全部是退役记录**，不再是实现说明。现行机制见 §1：流体纹理在 `src/lib/fluid.js` + `src/components/FluidVeil.vue`（着色器 3 倍频 fbm + domain warp，`FLUID_DPR=1.25`、`FLUID_FRAME_MS=40`，contextlost/restored 成对重挂，主题切换按 280ms 惯性混色）；点阵刊头在 `src/lib/masthead.js`（纯采样函数，覆盖度 ≥0.16 出点）+ `src/components/DotMasthead.vue`（80ms 一帧的极慢 shimmer，隐藏与减弱动效停成单帧，零尺寸守卫）。静态降级图由浏览器内跑同一着色器烘出（`scripts/check_contrast.mjs` 已把纹理极值的对比度并入门禁）。
+> 本节连同 §3.1.1–§3.4 里讲星轨、地景、波脊与暗带的段落**全部是退役记录**，不再是实现说明。现行机制见 §1：流体纹理在 `src/lib/fluid.js` + `src/components/FluidVeil.vue`（着色器 5 倍频 fbm + 两段域扭曲 + 高频细脉络，`FLUID_DPR=1.25`、`FLUID_BUDGET=1.05e6`、`FLUID_FRAME_MS=40`，contextlost/restored 成对重挂，主题切换按 280ms 惯性混色）；点阵刊头在 `src/lib/masthead.js`（纯采样函数，覆盖度 ≥0.16 出点）+ `src/components/DotMasthead.vue`（80ms 一帧的极慢 shimmer，隐藏与减弱动效停成单帧，零尺寸守卫）。静态降级图由浏览器内跑同一着色器烘出（`scripts/check_contrast.mjs` 已把纹理极值的对比度并入门禁）。
 
 **概念。** 首屏 = 架在三脚架上的相机长曝光。恒星周日视运动是刚体旋转（全场一致 `ω≈0.042 rad/s`），绕偏心天极（全站同一处：视口 `0.5 / 0.38`）累积成同心弧。刚体旋转只保证几何正确，不保证好看——可读的星空靠星等分层（多数暗、极少数亮）与弧长错落。恒定 ω 之上叠一层 `gust = 1 + 0.14·sin(t·ω_g)·sin(t·0.37ω_g+1.3)`（`GUST_*`，主周期 ≈47s，两个慢波不可通约、几分钟内不重复）破节拍器感；全场共享同一个 gust，不做差速旋转。
 
@@ -231,7 +231,7 @@
 | `--text-1` | 次文字/眉标/读数 | `#a4bed9` | `#344e68` |
 | `--line` | 发丝线/边框 | `rgba(220,234,251,.18)` | `rgba(25,52,79,.18)` |
 | `--fluid-base` / `--fluid-vein` / `--fluid-tide` / `--fluid-bloom` | 流体底纹的底色、脉色、青蓝潮色与紫调花色（WebGL 与静态降级共用） | `#0e2035` / `#203e5f` / `#134447` / `#373455` | `#edf4fd` / `#a6ccf1` / `#afe0de` / `#cec8f0` |
-| `--fluid-fallback` | 无 WebGL 时的静态底图（同着色器烘出，各 <32KB） | `url('/fluid-deep.webp')` | `url('/fluid-light.webp')` |
+| `--fluid-fallback` | 无 WebGL 时的静态底图（同着色器烘出，各约 37KB） | `url('/fluid-deep.webp')` | `url('/fluid-light.webp')` |
 | `--paper-bg` / `--paper-hover` | 半透明纸层：浅色 55% 白 / 深色 50% 墨蓝；hover 各加一档 | `ink-0 50%` / `62%` | `#fff 55%` / `68%` |
 | `--panel-bg` | 浮层（设置/搜索/播放器卡/吸附页头/抽屉）的高不透明面板 | `ink-0 98%` | `edf4fd 98%` |
 | `--shadow` | 已退役为 `transparent`：全站无投影 | `transparent` | `transparent` |
@@ -262,8 +262,8 @@
 
 ### 4.5 其它
 
-- 标签页图标：透明底镂空冷蓝圆环（四段实色冷蓝渐变，`/favicon.svg`），与顶栏印记同取 `--brand-ring` 色系，去掉了会糊成缺口的白色止点。
-- **顶栏品牌（2026-12-27 现行）**：左侧 26px 见方的 **10 点圆环**（`--cold` 着色，按 `(13,13)` 圆心半径 10.2 等分，避开 12 点表盘感）+ 两行文字：主行 `site.name` 走 `Georgia / Times New Roman` 衬线 26px / 400 / `-0.035em`，副行 `N.brand.sub` 与等宽作者署名 `· Escap1ng` 同列。≤480px 圆环收到 20px，≤720px 主行收到 20px；≤360px 隐藏圆环与作者署名、只留站名。`/favicon.svg` 仍是冷蓝圆环，与顶栏印记同取蓝系。
+- 标签页图标：透明底镂空冷蓝圆环（四段实色冷蓝渐变，`/favicon.svg`），与顶栏冷色句点同取蓝系，去掉了会糊成缺口的白色止点。
+- **顶栏品牌（2026-12-28 现行）**：**纯文字，没有任何图形标记**。左侧是衬线站名 `site.name`（`Georgia / Times New Roman` 26px / 400 / `-0.03em`），站名末尾缀一枚冷色句点（`.brand-stop`，`var(--cold)`），是全站唯一的品牌记号。≤720px 站名收到 20px；≤360px 降到 17px，站名与句点始终都在。此前的开口轨道环两版都被否（"圆环有点丑"），候选对照表里作者选了 D「纯文字+句点」。`/favicon.svg` 仍是冷蓝圆环，与句点同取蓝系。
 - 滚动条：`::-webkit-scrollbar` 6px，thumb 用 `var(--line)`、`--r-pill` 圆角。这条规则挂在全局、不限容器——任何后代滚动容器都会吃到它，所以别给内滚面板另开一套：同一屏出现第二根轨道，读起来就不是同一个站了（§9 第 15 条）。
 - 分享卡片 `/og.png`（1200×630）由 `scripts/build_seo.mjs` 程序化绘制：深色底 + 偏心天极的同心星轨，沿用 §4.1 的三档色温，左下预先压暗。**不绘文字**（不引入字体栅格化依赖），标题交给平台渲染。重绘 `npm run og:build`，产物提交进仓库。
 - 抓取：`/robots.txt` 放开全站并声明 sitemap；`/sitemap.xml` 由同一脚本在构建期生成（静态路由 + 全部文章）。
@@ -362,7 +362,7 @@
 
 ```
 FluidVeil         → 全站流体底纹（position: fixed，z-index: 0，WebGL1 + 静态 WebP 降级）
-SiteHeader        → 10 点圆环 + 站名 + 作者署名 / 居中导航 / 右上角四枚描边 SVG（搜索、主题、播放器、设置）；≤1280px 汉堡抽屉。搜索钮兼作 / 与 Ctrl+K 的落点
+SiteHeader        → 纯文字衬线站名 + 冷色句点 / 居中导航 / 右上角四枚描边 SVG（搜索、主题、播放器、设置）；≤1280px 汉堡抽屉。搜索钮兼作 / 与 Ctrl+K 的落点
 main#main(.en-sub)  → tabindex="-1"（供 .skip-link 落焦）；RouterView <Transition name="fall">
 SiteFooter
 p.sr-only[aria-live] → 路由播报，内容取 route.meta.t
@@ -374,7 +374,7 @@ p.sr-only[aria-live] → 路由播报，内容取 route.meta.t
 
 | 组件 | 挂载 | Props / Emits | 职责 |
 | --- | --- | --- | --- |
-| `FluidVeil` | `App.vue` | — | 全站固定底纹：WebGL1 fbm 域扭曲着色器（四色、纵向下浓上淡、DPR≤1.25、40ms 帧间隔、隐藏停帧、减弱动效单帧、主题切换 280ms 插值），无 WebGL 时退回 `public/fluid-*.webp`；上下文丢失/恢复成对重挂 |
+| `FluidVeil` | `App.vue` | — | 全站固定底纹：WebGL1 fbm 域扭曲着色器（5 倍频 + 两段扭曲 + 高频细脉络、四色、纵向下浓上淡、`FLUID_BUDGET` 像素封顶、DPR≤1.25、40ms 帧间隔、隐藏停帧、减弱动效单帧、主题切换 280ms 插值），无 WebGL 时退回 `public/fluid-*.webp`；上下文丢失/恢复成对重挂 |
 | `DotMasthead` | `HorizonHero`、`NotFoundView` | `text`(String) | 点阵字：离屏 Trebuchet MS 700 排版（0.055em 字距、按大写字形包围盒居中）→ 网格采样（覆盖率 ≥0.16 出点，步长 宽/250 或手机两行 宽/100）→ 80ms 一帧的极慢亮度呼吸；文本以 `sr-only` 保留 |
 | `HorizonHero` | `HomeView` | — | 首页首屏：居中纸层里的 `DotMasthead`（`N.heroTitle`）+ 斜体衬线口号（`site.motto`，空串不渲染）+ 右下角「向下 ↓」按钮（点击平滑滚到 `#home-chapters`，减弱动效用即时滚动） |
 | `SiteHeader` | `App.vue` | — | 顶部：`N.nav` 导航高亮、主题切换（`data-theme` + `localStorage['en-theme']`）、播放器卡 / 设置卡 / 搜索卡三个开关与抽屉（四张面板互斥，任何时刻只开一张）。搜索那枚另接全局快捷键：裸按 `/` 或 `Ctrl/⌘+K` 从任意页面开卡（`onHotkey`；输入框 / textarea / contenteditable 里的 `/` 属内容，不拦；`Ctrl/⌘+K` 即使在输入框里也接管）。≤1280px 的汉堡抽屉是整屏遮罩 + 居中列表：标题栏与每一条导航之间走 `--line` 发丝线分区，当前项冷色 6% 底、序号与标签转冷；内容比视口高时从顶部起向下滚（内层 `margin-block: auto`、外层 `align-items: flex-start`）——反过来写成 `align-items: center`，矮视口会把卡头挤进负偏移、滚不回来 |
