@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
-import { FLUID_FRAGMENT, hexColor } from '../src/lib/fluid.js'
+import { FLUID_FRAGMENT, FLUID_BUDGET, hexColor } from '../src/lib/fluid.js'
 const src = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8')
 test('双主题静态降级存在且各自小于 200 KB', () => {
   const css = src('src/styles/site.css')
@@ -34,6 +34,18 @@ test('四种流体色均进入着色器，底部色带保留渐淡', () => {
   const broken = renderer.replace('gl.uniform3fv(uniforms.tide, palette[2])', '')
   assert.notEqual(broken, renderer)
   assert.ok(!broken.includes('gl.uniform3fv(uniforms.tide, palette[2])'))
+})
+test('流体着色器保留双域扭曲与细脉络，画布按像素预算封顶', () => {
+  const renderer = src('src/lib/fluid.js')
+  assert.equal(FLUID_BUDGET, 1.05e6)
+  assert.match(FLUID_FRAGMENT, /for \(int i = 0; i < 5; i\+\+\)/)
+  assert.match(FLUID_FRAGMENT, /vec2 r = vec2\(/)
+  assert.match(FLUID_FRAGMENT, /\* 5\.8 \+ q \* 2\.0/)
+  assert.match(FLUID_FRAGMENT, /contour = exp\(-pow\(\(field - 0\.5\) \* 12\.0, 2\.0\)\)/)
+  assert.match(renderer, /Math\.min\(dpr, FLUID_DPR, Math\.sqrt\(budget \/ Math\.max\(1, width \* height\)\)\)/)
+  const broken = renderer.replace('Math.min(dpr, FLUID_DPR, Math.sqrt(budget', 'Math.min(dpr, FLUID_DPR, Math.sqrt(0 * budget')
+  assert.notEqual(broken, renderer)
+  assert.doesNotMatch(broken, /Math\.min\(dpr, FLUID_DPR, Math\.sqrt\(budget/)
 })
 test('流体颜色解析使用真实通道值并拒绝非法主题令牌', () => {
   assert.deepEqual(hexColor('#afe0de'), [175 / 255, 224 / 255, 222 / 255])

@@ -1,5 +1,6 @@
 export const FLUID_DPR = 1.25
 export const FLUID_FRAME_MS = 40
+export const FLUID_BUDGET = 1.05e6
 
 export const FLUID_VERTEX = `
 attribute vec2 a_position;
@@ -23,33 +24,45 @@ float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-             mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y);
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 float fbm(vec2 p) {
   float v = 0.0, a = 0.5;
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 5; i++) {
     v += a * noise(p);
-    p = mat2(0.8, -0.6, 0.6, 0.8) * p * 2.03 + 3.7;
+    p = mat2(0.8, -0.6, 0.6, 0.8) * p * 2.03 + vec2(7.2, 3.1);
     a *= 0.5;
   }
   return v;
 }
 void main() {
   vec2 uv = gl_FragCoord.xy / u_resolution;
-  vec2 p = gl_FragCoord.xy / u_resolution.y * 2.6;
-  float t = u_time * 0.18;
-  vec2 drift = vec2(t * 0.24, -t * 0.16);
+  vec2 p = gl_FragCoord.xy / u_resolution.y * 3.0;
+  float t = u_time * 0.14;
+  vec2 drift = vec2(t * 0.22, -t * 0.15);
+
   vec2 q = vec2(fbm(p + drift), fbm(p + vec2(5.2, 1.3) - drift));
-  float field = fbm(p + q * 2.6 + vec2(t * 0.12, t * 0.18));
-  float phase = p.x * 1.7 + p.y * 2.2 + field * 7.0 - t * 0.7;
-  float ribbon = smoothstep(0.18, 0.88, 0.5 + 0.5 * sin(phase));
-  float tide = smoothstep(0.28, 0.86, 0.5 + 0.5 * sin(phase * 0.68 + q.y * 3.0 + t * 0.2));
-  float bloom = smoothstep(0.45, 0.94, 0.5 + 0.5 * cos(phase * 0.52 + q.x * 2.0 - t * 0.3));
-  vec3 color = mix(u_vein, u_tide, tide * 0.85);
-  color = mix(color, u_bloom, bloom * 0.72);
+  vec2 r = vec2(
+    fbm(p + q * 2.4 + vec2(1.7, 9.2) + vec2(t * 0.12, -t * 0.08)),
+    fbm(p + q * 2.4 + vec2(8.3, 2.8) + vec2(-t * 0.09, t * 0.11))
+  );
+  float field = fbm(p + r * 2.8);
+
+  float detail = fbm((p + r * 3.2) * 5.8 + q * 2.0 + vec2(-t * 0.35, t * 0.28));
+  float contour = exp(-pow((field - 0.5) * 12.0, 2.0));
+  float veins = smoothstep(0.37, 0.66, detail) * contour;
+
+  float region = smoothstep(0.38, 0.66, field);
+  vec3 tint = mix(u_vein, u_tide, smoothstep(0.40, 0.62, q.x));
+  tint = mix(tint, u_bloom, smoothstep(0.55, 0.78, q.y + (r.x - 0.5) * 0.4));
+  vec3 color = mix(u_base, tint, region);
+  vec3 highlight = max(u_base, max(u_vein, max(u_tide, u_bloom)));
+  color = mix(color, highlight, veins * 0.78);
+
   float depth = 1.0 - smoothstep(0.05, 0.95, uv.y);
-  float strength = (0.2 + ribbon * 0.8) * mix(0.22, 0.92, depth);
-  gl_FragColor = vec4(mix(u_base, color, strength), 1.0);
+  color = mix(u_base, color, mix(0.38, 0.98, depth));
+  color += (hash(gl_FragCoord.xy) - 0.5) * 0.018;
+  gl_FragColor = vec4(color, 1.0);
 }
 `
 
@@ -96,8 +109,8 @@ export function createFluidRenderer(canvas) {
   const uniforms = Object.fromEntries(['resolution', 'time', 'base', 'vein', 'tide', 'bloom'].map((name) =>
     [name, gl.getUniformLocation(program, `u_${name}`)]))
   return {
-    resize(width, height, dpr = 1) {
-      const scale = Math.min(dpr, FLUID_DPR)
+    resize(width, height, dpr = 1, budget = FLUID_BUDGET) {
+      const scale = Math.min(dpr, FLUID_DPR, Math.sqrt(budget / Math.max(1, width * height)))
       canvas.width = Math.max(1, Math.round(width * scale))
       canvas.height = Math.max(1, Math.round(height * scale))
       gl.viewport(0, 0, canvas.width, canvas.height)
