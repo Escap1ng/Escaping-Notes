@@ -22,9 +22,6 @@ export const N = {
   // 静态壳里那三枚 <meta> 逐字与它对齐（tests/content-rolls.test.mjs 会核）
   heroTitle: 'ESCAPING NOTES',
 
-  // 顶栏刊头的中文副行（主行是 site.name）。界面只说人话：「逃逸笔记」是站名的直译，
-  // 不借隐喻；与 heroTitle 的全大写英文主行各管一处，别把两行合成一句。
-  brand: { sub: '逃逸笔记' },
   // 首屏右下角那枚下滑提示的无障碍名（2026-11-17 重做时收归，原先硬编码在组件里）
   hero: { scroll: '向下滚动' },
   description:

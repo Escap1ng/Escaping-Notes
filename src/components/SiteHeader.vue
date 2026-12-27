@@ -65,18 +65,13 @@ onUnmounted(() => {
   document.body.style.overflow = ''
 })
 const themeLabel = computed(() => theme.mode === 'well' ? N.theme.dark : N.theme.light)
-const brandDots = Array.from({ length: 10 }, (_, i) => {
-  const a = -Math.PI / 2 + i * Math.PI / 5
-  return { x: +(13 + 10.2 * Math.cos(a)).toFixed(2), y: +(13 + 10.2 * Math.sin(a)).toFixed(2) }
-})
 </script>
 
 <template>
   <header class="en-header" :class="{ stuck }">
     <a class="skip-link" href="#main">跳到内容</a>
     <RouterLink to="/" class="brand" aria-label="返回首页">
-      <svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><circle v-for="(dot, i) in brandDots" :key="i" :cx="dot.x" :cy="dot.y" r="1.65" /></svg>
-      <span class="brand-text"><span class="brand-name">{{ content.site.name }}</span><span class="brand-sub">{{ N.brand.sub }}<span class="brand-author"> · {{ content.site.author }}</span></span></span>
+      <span class="brand-name">{{ content.site.name }}<span class="brand-stop">.</span></span>
     </RouterLink>
     <nav class="nav" aria-label="主导航">
       <RouterLink v-for="(item, i) in N.nav" :key="item.to" :to="item.to" class="nav-link" :class="{ active: i === activeIdx }" :aria-current="i === activeIdx ? 'page' : undefined">
@@ -131,12 +126,9 @@ const brandDots = Array.from({ length: 10 }, (_, i) => {
 .en-header.stuck { background: var(--panel-bg); }
 .skip-link { position: absolute; left: -9999px; }
 .skip-link:focus-visible { left: var(--space-2); top: var(--space-2); padding: var(--space-1); z-index: 20; background: var(--ink-0); }
-.brand { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; min-height: 44px; }
-.mark { width: 26px; height: 26px; flex: none; fill: currentColor; color: var(--cold); }
-.brand-text { display: flex; flex-direction: column; gap: var(--space-0); }
-.brand-name { font-family: Georgia, 'Times New Roman', serif; font-size: var(--fs-2xl); font-weight: var(--fw-normal); line-height: 1.15; letter-spacing: -0.035em; white-space: nowrap; }
-.brand-sub { font-family: var(--font-sans); font-size: var(--fs-xs); letter-spacing: 0.08em; color: var(--text-1); }
-.brand-author { font-family: var(--font-mono); font-size: var(--fs-2xs); letter-spacing: 0; }
+.brand { display: inline-flex; align-items: center; flex: none; min-height: 44px; }
+.brand-name { font-family: Georgia, 'Times New Roman', serif; font-size: var(--fs-2xl); font-weight: var(--fw-normal); line-height: 1.1; letter-spacing: -0.03em; white-space: nowrap; }
+.brand-stop { color: var(--cold); }
 .nav { position: absolute; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); display: flex; align-items: center; gap: var(--space-2); }
 .nav-link { position: relative; display: inline-flex; align-items: baseline; gap: var(--space-1); padding: var(--space-2) 0; color: var(--text-0); font-family: var(--font-sans); font-size: var(--fs-lg); white-space: nowrap; }
 .nav-link::after { content: ''; position: absolute; width: 5px; height: 5px; border-radius: 50%; left: 50%; bottom: 4px; background: currentColor; opacity: 0; transition: opacity var(--dur-fast); }
@@ -173,19 +165,14 @@ const brandDots = Array.from({ length: 10 }, (_, i) => {
   .en-header { min-height: 80px; padding: var(--space-2); gap: var(--space-1); }
   .drawer-inner { gap: var(--space-2); }
   .sheet-link { padding: var(--space-1) 0; }
-  .brand { gap: var(--space-1); }
   .brand-name { font-size: var(--fs-xl); }
-  .brand-sub { font-size: var(--fs-2xs); }
   .right { gap: 0; }
 }
 @media (max-width: 480px) {
   .right > .music-btn, .right > .settings-btn { display: none; }
-  .brand-name { font-size: var(--fs-xl); }
-  .mark { width: 20px; height: 20px; }
   .drawer { padding: var(--space-2) var(--space-3); }
 }
 @media (max-width: 360px) {
-  .mark, .brand-author { display: none; }
   .brand-name { font-size: var(--fs-lg); }
 }
 </style>

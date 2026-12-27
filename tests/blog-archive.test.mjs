@@ -42,15 +42,11 @@ test('归档页保留四项轻量读数与带计数的标签', () => {
   assert.match(blog, /清除筛选/, '筛过了却没有清除的出口')
 })
 
-test('刊头复用站名与作者，点阵标记与导航没有仪器编号', () => {
+test('刊头是纯文字站名加冷色句点，没有图形标记与仪器编号', () => {
   const h = src(HEADER)
-  assert.match(h, /<svg class="mark" viewBox="0 0 26 26" aria-hidden="true"/)
-  assert.match(h, /Array\.from\(\{ length: 10 \}/)
-  assert.match(h, /Math\.cos\(a\)/)
-  assert.match(h, /Math\.sin\(a\)/)
-  assert.match(h, /v-for="\(dot, i\) in brandDots"/)
-  assert.match(h, /class="brand-name">\{\{ content\.site\.name \}\}/)
-  assert.match(h, /class="brand-author"> · \{\{ content\.site\.author \}\}/)
+  assert.match(h, /class="brand-name">\{\{ content\.site\.name \}\}<span class="brand-stop">\.<\/span>/)
+  assert.match(h, /\.brand-stop \{ color: var\(--cold\); \}/)
+  assert.doesNotMatch(h, /class="mark"|brandDots|orbit|escape|brand-sub|brand-author|N\.brand/)
   assert.doesNotMatch(h, /item\.code|class="code"/)
   assert.match(h, /:aria-current="i === activeIdx \? 'page'/)
 })
