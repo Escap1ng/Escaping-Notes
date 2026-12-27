@@ -45,14 +45,14 @@ function toTop() {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-top: 1px solid var(--line);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
 }
 
 .thanks {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-lg);
   color: var(--text-1);
   text-align: center;
 }
@@ -78,11 +78,10 @@ function toTop() {
 .cc .arrow {
   font-size: var(--fs-xs);
   color: var(--text-1);
-  transition: transform var(--dur), color var(--dur-fast);
+  transition: color var(--dur-fast);
 }
 
 .cc:hover .arrow {
-  transform: translate(var(--nudge), calc(-1 * var(--nudge)));
   color: var(--cold);
 }
 

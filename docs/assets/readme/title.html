@@ -1,76 +1,120 @@
 <!doctype html>
 <!-- README 标题图的源文件。改完跑 `npm run title:build`（scripts/build_readme_title.ps1）：
-     无头 Edge 按 2000×714 截两版，再转成 JPEG。底图取站点首屏同一张地景，
-     刊头用站内同一支 Playfair Display 700 与同一条字距，不画拉丁语铭牌。 -->
+     无头 Edge 按 2000×714 截两版，再转成 JPEG。背景取站点同源的流体静态帧
+     （public/fluid-light.webp / fluid-deep.webp），纸层、点阵刊头与口号按首页排法绘制。 -->
 <meta charset="utf-8">
 <title>README title card</title>
 <style>
-  @font-face {
-    font-family: 'EN Didone';
-    src: url('../../../src/assets/fonts/en-display-didone-700.woff2') format('woff2');
-    font-weight: 700;
-    font-display: block;
-  }
   * { margin: 0; box-sizing: border-box; }
   html, body { width: 2000px; height: 714px; overflow: hidden; }
   .card {
     position: relative;
     width: 2000px;
     height: 714px;
-    background: var(--bg) center/cover no-repeat;
-    color: var(--fg);
-  }
-  html[data-v='dark'] .card {
-    --bg: url('../../../public/plates/plate-hero-deep.jpg');
-    --fg: #f4f1e9;
-    --sub: rgba(244, 241, 233, 0.8);
-    --rule: rgba(244, 241, 233, 0.45);
-    --sweep:
-      linear-gradient(180deg, rgba(6, 9, 16, 0.35) 0%, transparent 30%, rgba(6, 9, 16, 0.38) 66%, rgba(6, 9, 16, 0.86) 100%),
-      linear-gradient(90deg, rgba(6, 9, 16, 0.74) 0%, rgba(6, 9, 16, 0.32) 42%, transparent 66%);
+    background: var(--base) var(--bg) center/cover no-repeat;
+    color: var(--ink);
   }
   html[data-v='light'] .card {
-    --bg: url('../../../public/plates/plate-hero.jpg');
-    --fg: #14202f;
-    --sub: rgba(20, 32, 47, 0.85);
-    --rule: rgba(20, 32, 47, 0.35);
-    --sweep:
-      linear-gradient(180deg, rgba(250, 248, 243, 0.32) 0%, transparent 28%, rgba(250, 248, 243, 0.45) 64%, rgba(250, 248, 243, 0.95) 100%),
-      linear-gradient(90deg, rgba(250, 248, 243, 0.8) 0%, rgba(250, 248, 243, 0.4) 42%, transparent 66%);
+    --base: #edf4fd;
+    --bg: url('../../../public/fluid-light.webp');
+    --paper: rgba(255, 255, 255, 0.55);
+    --ink: #19344f;
+    --sub: #344e68;
   }
-  .veil { position: absolute; inset: 0; background: var(--sweep); }
-  .frame { position: absolute; inset: 33px; border: 1px solid var(--rule); }
-  .lock { position: absolute; left: 122px; bottom: 100px; text-align: left; }
-  .eyebrow {
-    font: 600 23px/1 Georgia, 'Times New Roman', serif;
-    letter-spacing: 0.34em;
-    text-indent: 0.34em;
+  html[data-v='dark'] .card {
+    --base: #0e2035;
+    --bg: url('../../../public/fluid-deep.webp');
+    --paper: rgba(14, 32, 53, 0.5);
+    --ink: #dceafb;
+    --sub: #a4bed9;
+  }
+  .paper {
+    position: absolute;
+    inset: 62px 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 72px 44px;
+    background: var(--paper);
+  }
+  canvas { display: block; width: 1576px; height: 252px; }
+  .motto {
+    margin-top: 26px;
+    font: italic 54px/1.2 Georgia, 'Times New Roman', serif;
+    letter-spacing: 0.02em;
     color: var(--sub);
-    margin-bottom: 26px;
   }
-  .word {
-    font-family: 'EN Didone', 'Playfair Display', Georgia, serif;
-    font-weight: 700;
-    font-size: 76px;
-    letter-spacing: 0.25em;
-    text-indent: 0.25em;
-    white-space: nowrap;
-    color: var(--fg);
-    -webkit-text-stroke: 0.65px currentColor;
-    text-shadow: 0 2px 30px rgba(0, 0, 0, 0.3);
-  }
-  .rule { width: 133px; height: 1px; background: var(--rule); margin-top: 28px; }
 </style>
 <script>
   if (location.hash === '#dark') document.documentElement.dataset.v = 'dark'
   else document.documentElement.dataset.v = 'light'
+
+  function drawMasthead() {
+    const text = 'ESCAPING NOTES'
+    const canvas = document.getElementById('dots')
+    const ctx = canvas.getContext('2d')
+    const dpr = 1
+    const scale = Math.min(dpr, 1.25)
+    canvas.width = Math.round(1576 * scale)
+    canvas.height = Math.round(252 * scale)
+
+    const mask = document.createElement('canvas')
+    mask.width = canvas.width
+    mask.height = canvas.height
+    const m = mask.getContext('2d', { willReadFrequently: true })
+    m.fillStyle = '#000000'
+    m.textAlign = 'center'
+    m.textBaseline = 'alphabetic'
+
+    const lineHeight = mask.height
+    let size = lineHeight * 0.94
+    m.font = `700 ${size}px "Trebuchet MS", Verdana, sans-serif`
+    size *= Math.min(1, mask.width * 0.94 / (m.measureText(text).width + size * 0.055 * (text.length - 1)))
+    m.font = `700 ${size}px "Trebuchet MS", Verdana, sans-serif`
+    const tracking = size * 0.055
+    const glyphs = [...text].map((char) => ({ char, width: m.measureText(char).width }))
+    const width = glyphs.reduce((sum, glyph) => sum + glyph.width, 0) + tracking * (glyphs.length - 1)
+    const metrics = m.measureText(text)
+    const baseline = lineHeight * 0.5 + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2
+    let x = (mask.width - width) / 2
+    for (const glyph of glyphs) {
+      m.fillText(glyph.char, x + glyph.width / 2, baseline)
+      x += glyph.width + tracking
+    }
+
+    const pixels = m.getImageData(0, 0, mask.width, mask.height).data
+    const step = 9 * scale
+    const ink = document.documentElement.dataset.v === 'dark' ? '#dceafb' : '#19344f'
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+    ctx.fillStyle = ink
+    for (let y = 0; y < mask.height; y += step) {
+      for (let px = 0; px < mask.width; px += step) {
+        let alpha = 0
+        let count = 0
+        for (let dy = 0; dy < step && y + dy < mask.height; dy++) {
+          for (let dx = 0; dx < step && px + dx < mask.width; dx++) {
+            alpha += pixels[((y + dy) * mask.width + px + dx) * 4 + 3]
+            count++
+          }
+        }
+        const coverage = alpha / (count * 255)
+        if (coverage < 0.16) continue
+        ctx.globalAlpha = 0.55 + coverage * 0.45
+        ctx.beginPath()
+        ctx.arc(px + step / 2, y + step / 2, step * (0.21 + coverage * 0.075), 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+    ctx.globalAlpha = 1
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', drawMasthead)
+  else drawMasthead()
 </script>
 <div class="card">
-  <div class="veil"></div>
-  <div class="frame"></div>
-  <div class="lock">
-    <div class="eyebrow">逃逸笔记</div>
-    <div class="word">ESCAPING NOTES</div>
-    <div class="rule"></div>
+  <div class="paper">
+    <canvas id="dots"></canvas>
+    <div class="motto">Altiora petamus.</div>
   </div>
 </div>

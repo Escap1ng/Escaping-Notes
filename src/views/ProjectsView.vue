@@ -1,92 +1,22 @@
 <script setup>
-// 新版项目页：卡片栅格（卡面走共用基元 .en-card）+ 冷色光带
-// 卡片点进去是 /projects/:slug 那一页（与 /blog 的卡片同一个动作），站内不为这一页另造浮层
 import { content } from '../data/index.js'
-import { onLens } from '../lib/lens.js'
 import { projectSlug } from '../lib/projects.js'
 import { N, navLabel } from '../data/narrative.js'
 </script>
-
 <template>
   <section class="en-shell">
-    <header class="en-head">
-      <h2 class="en-h2">{{ navLabel('/projects') }}</h2>
-      <p class="en-lede">{{ N.hints.projects }}</p>
-    </header>
-
-    <ul class="en-cards">
-      <li v-for="p in content.projects" :key="p.name">
-        <RouterLink class="en-card en-lens" :to="`/projects/${projectSlug(p.name)}`" @pointermove="onLens">
-          <span class="bar" aria-hidden="true"></span>
-          <span class="year en-mono">{{ p.year }}</span>
-          <h3 class="name">{{ p.name }}</h3>
-          <p class="desc">{{ p.desc }}</p>
-          <span v-if="p.stack" class="stack en-mono">{{ p.stack }}</span>
-        </RouterLink>
-      </li>
-      <li v-if="!content.projects.length" class="empty en-mono">{{ N.empty.projects }}</li>
-    </ul>
+    <header class="en-head"><h2 class="en-h2">{{ navLabel('/projects') }}</h2><p class="en-lede">{{ N.hints.projects }}</p></header>
+    <ul class="projects"><li v-for="(p, i) in content.projects" :key="p.name"><RouterLink class="en-card project" :to="`/projects/${projectSlug(p.name)}`"><div class="meta en-mono"><span>{{ String(i + 1).padStart(2, '0') }}</span><span>{{ p.year }}</span></div><h3 class="name">{{ p.name }}</h3><p class="desc">{{ p.desc }}</p><div class="foot"><span v-if="p.stack" class="stack en-mono">{{ p.stack }}</span><span aria-hidden="true">→</span></div></RouterLink></li><li v-if="!content.projects.length" class="empty en-mono">{{ N.empty.projects }}</li></ul>
   </section>
 </template>
-
 <style scoped>
-.en-shell {
-  padding-top: var(--page-top);
-}
-
-/* 卡面（边/角/底/hover/内边距）全在 .en-card 里，这里只留卡内排版 */
-.year {
-  color: var(--text-1);
-  font-size: var(--fs-3xs);
-}
-
-.name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(20px, 2.8vw, 26px);
-  font-weight: var(--fw-bold);
-  letter-spacing: -0.01em;
-  line-height: var(--lh-tight);
-  text-wrap: balance; /* 折行均衡（design.md §4.7） */
-  transition:
-    color var(--dur-fast),
-    transform var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.en-card:hover .name {
-  color: var(--cold);
-  transform: translateX(var(--nudge));
-}
-
-.desc {
-  margin: 0;
-  color: var(--text-1);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-normal);
-}
-
-/* 卡脚那一行留给技术栈：它是"值不值得点进去"的线索，进去之后还有整段。
-   .en-mono 会把拉丁字母转大写（仪器读数的口径），而这里装的是产品名，
-   VUE ROUTER 4 / CANVAS 2D 读起来是打坏的字面量，所以照 §6 里 .en-btn 那条先例显式复位。 */
-.stack {
-  margin-top: auto;
-  padding-top: var(--space-1);
-  color: var(--cold);
-  font-size: var(--fs-3xs);
-  text-transform: none;
-}
-
-.empty {
-  grid-column: 1 / -1;
-  padding: var(--space-3);
-  border: 1px solid var(--card-brd);
-  border-radius: var(--r-md);
-  color: var(--text-1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .en-card:hover .name {
-    transform: none;
-  }
-}
+.projects { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.project { padding: var(--space-3); }
+.meta { display: flex; justify-content: space-between; }
+.name { margin: var(--space-1) 0 0; font-family: var(--font-sans); font-size: var(--fs-2xl); font-weight: var(--fw-medium); line-height: var(--lh-tight); overflow-wrap: anywhere; }
+.desc { margin: 0; font-family: var(--font-serif); font-size: var(--fs-lg); color: var(--text-1); line-height: var(--lh-relaxed); }
+.foot { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-3); }
+.stack { min-width: 0; text-transform: none; overflow-wrap: anywhere; }
+.empty { padding: var(--space-3); background: var(--card-bg); }
+@media (max-width: 720px) { .project { padding: var(--space-3) var(--space-2); } .name { font-size: var(--fs-2xl); } }
 </style>

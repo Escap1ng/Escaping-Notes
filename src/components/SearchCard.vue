@@ -232,20 +232,19 @@ watch(() => route.fullPath, () => emit('close'))
    重做后宽 480（命令面板档），窄屏收满页边；卡面取 --card-bg 随「卡片颜色」两档翻。 */
 .card {
   position: absolute;
-  top: calc(100% + 2px);
-  right: var(--space-3);
+  top: calc(100% + 8px);
+  right: var(--space-4);
   z-index: 70;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   width: 480px;
-  max-width: calc(100vw - var(--space-3) * 2);
-  max-height: min(72vh, 640px);
-  padding: var(--space-2);
-  border: 1px solid var(--card-brd);
-  border-radius: var(--r-md);
-  background: var(--card-bg);
-  box-shadow: 0 22px 60px -34px var(--shadow, rgba(0, 0, 0, 0.6));
+  max-width: calc(100vw - var(--space-3));
+  max-height: min(calc(100dvh - 128px), 640px);
+  padding: var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background: var(--panel-bg);
 }
 
 .head {
@@ -253,9 +252,10 @@ watch(() => route.fullPath, () => emit('close'))
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-0) var(--space-1);
-  border: 1px solid var(--card-brd);
-  border-radius: var(--r-sm);
-  background: color-mix(in srgb, var(--ink-1) 55%, transparent);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
   transition: border-color var(--dur-fast);
 }
 
@@ -284,7 +284,7 @@ watch(() => route.fullPath, () => emit('close'))
   background: none;
   color: var(--text-0);
   font-family: var(--font-sans);
-  font-size: var(--fs-md);
+  font-size: var(--fs-base);
   padding: var(--space-1) 0;
   outline: none;
 }
@@ -307,8 +307,9 @@ watch(() => route.fullPath, () => emit('close'))
 .close {
   display: inline-grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
+  flex: none;
   padding: 0;
   border: 1px solid transparent;
   border-radius: var(--r-sm);
@@ -364,8 +365,9 @@ watch(() => route.fullPath, () => emit('close'))
 }
 
 .chip {
-  border: 1px solid var(--card-brd);
-  border-radius: var(--r-pill);
+  border: 0;
+  border-radius: 0;
+  min-height: 44px;
   background: none;
   color: var(--text-1);
   font-size: var(--fs-3xs);
@@ -407,8 +409,8 @@ watch(() => route.fullPath, () => emit('close'))
 .r-tt {
   min-width: 0;
   font-family: var(--font-display);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-medium);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -473,8 +475,10 @@ watch(() => route.fullPath, () => emit('close'))
   letter-spacing: 0.06em;
 }
 
+@media (max-width: 1280px) { .card { right: var(--space-3); } }
 @media (max-width: 720px) {
   .card {
+    padding: var(--space-2);
     right: var(--space-2);
     width: calc(100vw - var(--space-2) * 2);
   }

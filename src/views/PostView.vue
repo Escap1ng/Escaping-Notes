@@ -1,7 +1,5 @@
 <script setup>
-// 新版坠入阅读：顶部进度线 + 单栏衬线正文
-// 文章页：上报/降级/灯箱/Esc 成对监听/复制/上下篇
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, inject, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { loadPost, loadPosts } from '../lib/posts.js'
 import { chainOf, collectionHref, directPostsOf, findCollection } from '../lib/collections.js'
@@ -12,6 +10,8 @@ import { content } from '../data/index.js'
 import { N, pageTitle } from '../data/narrative.js'
 
 const route = useRoute()
+const scrollProgress = inject('scrollProgress')
+const progressPercent = computed(() => Math.round(scrollProgress.value * 100))
 const post = ref(null)
 const missing = ref(false)
 const htmlBody = ref('')
@@ -31,9 +31,11 @@ const shots = ref([]) // 正文全部插图的地址，按文档顺序
 const shotIndex = ref(0)
 const activeId = ref('') // 目录带里此刻该亮的那一条
 const showTop = ref(false) // 读过了开头才浮出「回到顶部」
+const footerVisible = ref(false)
 const sentinelEl = ref(null)
 let tocObserver = null
 let topObserver = null
+let footerObserver = null
 
 // Esc / 点空白退回 /blog；灯箱开着时先让位给灯箱（它自己吃这两下）
 useDetailExit('/blog', () => !lightbox.value)
@@ -222,7 +224,7 @@ function observeToc() {
 
 /* ---- 回到顶部 ----
    页脚那枚要滚到最底才够得着，长文中段读到一半想回头就得先翻到底。这里补一枚浮在
-   右下角的钮，但**不新增滚动监听**（全站只许 App.vue 那一个，见 design.md §3.2）：
+   左下角的钮，但**不新增滚动监听**（全站只许 App.vue 那一个，见 design.md §3.2）：
    改用一枚哨兵——正文开头那条 1px 的线，离开视口就浮出按钮、回来就收起，
    IntersectionObserver 只在跨界时回调，不逐帧触发。 */
 function observeTop() {
@@ -232,6 +234,16 @@ function observeTop() {
     { threshold: 0 },
   )
   if (sentinelEl.value) topObserver.observe(sentinelEl.value)
+}
+function observeFooter() {
+  if (typeof IntersectionObserver === 'undefined') return
+  const footer = document.querySelector('.en-footer')
+  if (!footer) return
+  footerObserver = new IntersectionObserver(
+    ([e]) => (footerVisible.value = e.isIntersecting),
+    { threshold: 0 },
+  )
+  footerObserver.observe(footer)
 }
 
 // 与页脚那枚同一个口径：减弱动效时瞬时回顶，其余平滑滚
@@ -278,6 +290,7 @@ onMounted(async () => {
   collectShots()
   observeToc()
   observeTop()
+  observeFooter()
 })
 
 onUnmounted(() => {
@@ -286,6 +299,8 @@ onUnmounted(() => {
   tocObserver = null
   topObserver?.disconnect()
   topObserver = null
+  footerObserver?.disconnect()
+  footerObserver = null
   trap?.()
   // 这里不复位 document.title：afterEach 与新页的挂载都排在本次卸载之后，
   // 写上兜底值反而把「文章 · Escaping Notes」覆成站名（实测：从文章 Esc 退回列表，标签页说两句话）
@@ -294,7 +309,7 @@ onUnmounted(() => {
 
 <template>
   <section class="en-shell post">
-    <div class="progress" aria-hidden="true"></div>
+    <div v-if="post && !footerVisible" class="reading-progress" role="progressbar" aria-label="阅读进度" :aria-valuenow="progressPercent" :aria-valuemin="0" :aria-valuemax="100"><span class="progress-dots" aria-hidden="true"><i v-for="i in 12" :key="i" :class="{ filled: progressPercent >= i / 12 * 100 }"></i></span><span class="en-mono" aria-hidden="true">{{ String(progressPercent).padStart(2, '0') }}%</span></div>
 
     <div v-if="missing" class="lost">
       <header class="en-head">
@@ -332,7 +347,7 @@ onUnmounted(() => {
             </template>
             <span class="pos">{{ series.position }}</span>
           </nav>
-          <p class="en-eyebrow">{{ post.date }}</p>
+          <p class="en-eyebrow"><span>{{ content.site.author }}</span><span aria-hidden="true">·</span><time :datetime="post.date">{{ post.date }}</time></p>
           <h1 class="title">{{ post.title }}</h1>
           <p class="meta en-mono">
             {{ post.words }} 字 · {{ post.minutes }} 分钟
@@ -366,13 +381,11 @@ onUnmounted(() => {
 
         <nav class="ends" :aria-label="N.reader.endsAria">
           <RouterLink v-if="neighbors.prev" :to="`/blog/${neighbors.prev.slug}`" class="end">
-            <span class="en-spike" aria-hidden="true"></span>
             <span class="en-mono">{{ N.postPrev }}</span>
             <span class="end-title">{{ neighbors.prev.title }}</span>
           </RouterLink>
           <span v-else></span>
           <RouterLink v-if="neighbors.next" :to="`/blog/${neighbors.next.slug}`" class="end next">
-            <span class="en-spike" aria-hidden="true"></span>
             <span class="en-mono">{{ N.postNext }}</span>
             <span class="end-title">{{ neighbors.next.title }}</span>
           </RouterLink>
@@ -429,7 +442,7 @@ onUnmounted(() => {
     <!-- 回到顶部：读过开头才浮出。位置避开右下角的播放器浮层（MusicCard 是 right + bottom），
          所以贴左下角；aria-label 复用页脚那枚的文案，不另造一句话 -->
     <button
-      v-if="showTop"
+      v-if="showTop && !footerVisible"
       class="to-top en-btn en-btn-ghost en-btn-sm"
       type="button"
       :aria-label="N.footer.top"
@@ -442,29 +455,13 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.post {
-  /* 骨架默认 1120px，会把 §6c 那块 1280px 的阅读底板夹回 1056px。
-     只有文章页需要比骨架更宽：1344 = 底板 1280 + .en-shell 左右各 32 的内边距。 */
-  max-width: 1344px;
-  padding-top: var(--page-top);
-}
-
-/* .en-glass（阅读底板）已上移到 site.css §6c：它是 docs/design.md §6.4 列出的全站基元，不该锁在本页 scoped 里 */
-
-/* 顶部进度线（冷 → 热）：--shift 直接喂给 scaleX，零 JS、零滚动监听。
-   必须是 transform 而非 width：--shift 每个滚动帧都在变，改宽度等于每帧一次布局。
-   渐变随 scaleX 一起被压缩，观感与原先按宽度绘制时一致。 */
-.progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  z-index: 65;
-  transform-origin: left;
-  transform: scaleX(var(--shift, 0));
-  background: var(--cold);
-}
+.post { max-width: 984px; }
+.reading-progress { position: fixed; right: var(--space-3); bottom: var(--space-3); z-index: 55; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); background: var(--panel-bg); }
+.progress-dots { display: flex; gap: 5px; }
+.progress-dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--line); }
+.progress-dots i.filled { background: var(--text-0); }
+.reading-progress .en-mono { width: 4ch; text-align: right; }
+@media (max-width: 720px) { .reading-progress { right: var(--space-2); bottom: var(--space-2); } }
 
 .lost {
   display: flex;
@@ -571,10 +568,10 @@ onUnmounted(() => {
 
 .title {
   font-family: var(--font-display);
-  font-size: clamp(32px, 5.6vw, 58px);
-  font-weight: var(--fw-bold);
-  letter-spacing: -0.02em;
-  line-height: 1.16; /* 展示级标题：行高刻意脱离四档刻度（同 .en-title/.en-h2） */
+  font-size: clamp(30px, 3.8vw, 44px);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.015em;
+  line-height: 1.45;
   margin: var(--space-2) 0;
 }
 
@@ -627,8 +624,8 @@ onUnmounted(() => {
   overflow-y: auto;
   padding: var(--space-2);
   background: var(--card-bg);
-  border: 1px solid var(--card-brd);
-  border-radius: var(--r-md);
+  border: 0;
+  border-radius: 0;
 }
 
 .toc-label {
@@ -667,12 +664,12 @@ onUnmounted(() => {
 .toc-item.active::before {
   content: '';
   position: absolute;
-  left: -12px;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  border-radius: var(--r-pill);
-  background: var(--cold);
+  left: -10px;
+  top: 8px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text-0);
 }
 
 .toc-item.sub {
@@ -683,14 +680,9 @@ onUnmounted(() => {
    只在这一档收，别的宽度上底板仍是 §6c 的 min(1280px, 94vw)。
    .post 也相应放宽：1040 + 右栏 176 + .en-shell 左右各 32 = 1280。 */
 @media (min-width: 1401px) {
-  .post {
-    max-width: 1280px;
-  }
+  .post { max-width: 1160px; }
   .post :deep(.en-glass) {
-    max-width: 1040px;
-    /* 底板 + 右栏当成一个整体居中：右边留出整条边槽（176px），左边不留，
-       于是板子自身左移 88px、右栏右移 88px，两者合起来的重心仍在视口中线上。
-       只把板子 margin: auto 居中的话，右栏会独占右侧、整页读起来偏左。 */
+    max-width: 920px;
     margin-left: 0;
     margin-right: calc(160px + var(--space-2));
   }
@@ -777,8 +769,6 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-0);
-  /* 左出让 28px 给衍射芒，指针移过来时"这颗星"在文字外侧亮起 */
-  padding-left: 28px;
   text-decoration: none;
   color: inherit;
 }
@@ -786,22 +776,6 @@ onUnmounted(() => {
 .end.next {
   text-align: right;
   align-items: flex-end;
-  padding-left: 0;
-  padding-right: 28px;
-}
-
-/* 形态与绽放在 site.css §6b；这里只给位置。上下用 inset + auto 外边距居中，
-   不碰 transform——那是基元用来做缓绽的。 */
-.end .en-spike {
-  top: 0;
-  bottom: 0;
-  left: 0;
-  margin: auto 0;
-}
-
-.end.next .en-spike {
-  left: auto;
-  right: 0;
 }
 
 .end .en-mono {
@@ -813,6 +787,7 @@ onUnmounted(() => {
   font-family: var(--font-display);
   font-size: var(--fs-base);
   font-weight: var(--fw-bold);
+  text-wrap: balance;
   transition: color var(--dur-fast);
 }
 
@@ -824,7 +799,7 @@ onUnmounted(() => {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-1);
+  gap: var(--space-3);
   margin: var(--space-4) 0 var(--space-2);
 }
 

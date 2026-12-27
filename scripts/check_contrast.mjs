@@ -59,6 +59,12 @@ function checks(T, themeName) {
     const v = ratio(fg, codeBg)
     out.push({ theme: themeName, label, value: v.toFixed(2) + ':1', ok: v >= 4.5, rule: '≥4.5:1' })
   }
+  for (const textureBg of [T['--fluid-base'], T['--fluid-vein'], T['--fluid-tide'], T['--fluid-bloom']]) {
+    for (const [label, fg, lo] of [['纹理正文', T['--text-0'], 7], ['纹理次文字', T['--text-1'], 4.5]]) {
+      const v = ratio(fg, textureBg)
+      out.push({ theme: themeName, label: `${label} on ${textureBg}`, value: v.toFixed(2) + ':1', ok: v >= lo, rule: `≥${lo}:1` })
+    }
+  }
   return out
 }
 

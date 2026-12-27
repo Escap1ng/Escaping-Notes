@@ -1,107 +1,128 @@
-/* ==========================================================================
-   Escaping Notes · 全站样式表（一份文件，按下面四层读）
-     1. `:root`                 结构刻度：间距 / 字号 / 行高 / 字重 / 字体栈 / 栏宽。
-                                 **这里没有配色**——颜色只在两个主题块各定一套（见 §2/§3），
-                                 改配色改到那里去。由 tests/token-single-source.test.mjs 钉住
-                                 "同一令牌不许既在 :root 又在主题块"；历史上 --scrim 只定义了
-                                 一套，浅色首页的文字底衬就整条静默失效过。
-     2. `html:root`             与主题无关的令牌（圆角 / 卡片 / --font-display / 品牌色 / 山脊几何）
-     3. `html:root:not([data-theme='out'])`  深色配色，同时兜住 data-theme 缺失的异常路径
-     4. `html:root[data-theme='out']`         浅色配色
-   概念：首页是一台架好的相机在长曝光；滚动 = 这一夜的曝光在加速（晕影收紧、天空转快）。
-   色彩取自夜空的两副面孔，语义严格分工：
-     --cold  冷 = 交互与强调（hover / 链接 / 焦点 / 进度 / 正文记号）
-     --hot   热 = 状态（当前播放 / 错误 / 破坏性动作）
-     --white 高光 = 仅星核与 ≤2px 高光
-   为什么站级规则挂 `html:root`：要的是它那 (0,1,1) 的特异性——`:root` 恒等于文档根 <html>，
-   这个写法与退役前的 `html[data-skin='neo']` 逐位同宽，所以去掉那个属性时层叠一字没变。
-   它稳定压过 :root (0,1,0)，但会压死各页 scoped 的 `.x[data-v-…]` (0,2,0)——
-   所以 §6d 那批"允许页面把基元扳回自己形态"的规则刻意不带这个前缀，那不是漏写。
-   用法与改法见 docs/manual.md §3。
-   ========================================================================== */
-
+/* ---------- 0. 字体族与尺度刻度（类型、间距的唯一来源） ---------- */
 :root {
-  /* 字体：全部系统字体栈，零外部依赖。
-     mono 必须含 ui-monospace/SFMono-Regular/Menlo，否则 macOS 上会一路落到 Courier New。
-     serif 的 CJK 候选名尽量列全（Noto Serif CJK SC 为官方 CJK 版名，Source Han Serif CN 为 Adobe 版名）。 */
-  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas,
-    'Courier New', monospace;
-  --font-serif: 'Songti SC', 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC',
-    'Source Han Serif CN', STSong, SimSun, serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
+  --font-serif: 'Songti SC', 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Source Han Serif CN', STSong, SimSun, serif;
   --font-sans: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-
-  /* ---------- 间距刻度（4px 基准，全站唯一来源） ----------
-     0 = 发丝级（图标与文字之间、徽标内边距）
-     1/2/3/4/5 = 8 / 16 / 32 / 64 / 96，用于常规留白与区块节奏
-     组件内不要再写裸 px；确实需要细调时用 calc(var(--space-1) / 2) 并说明原因。 */
   --space-0: 4px;
   --space-1: 8px;
   --space-2: 16px;
   --space-3: 32px;
   --space-4: 64px;
   --space-5: 96px;
-
-  /* ---------- 排版刻度（全站唯一来源，组件里禁止写裸字号） ----------
-     共 11 档，覆盖仪表读数 → 页面标题。收敛原则：新需求先找最接近的档，
-     而不是新造一个 14.5px。最小 11.5px 是硬下限（等宽大写 + 宽字距下再小不可读）。 */
-  --fs-3xs: 11.5px; /* 仪器最小读数（标签/角标/脚注） */
-  --fs-2xs: 12px; /* 眉标 / 读数 / 等宽文字 */
-  --fs-xs: 13px; /* 注脚 / 辅助说明 */
-  --fs-sm: 14px; /* 次要正文 / 按钮 / 导航 */
-  --fs-md: 15px; /* 小正文 / 表单输入 / 列表行 */
-  --fs-base: 16px; /* 正文基准（body） */
-  --fs-lg: 17px; /* 长文正文（.en-prose） */
-  --fs-xl: 20px; /* 卡片标题 / 小标题 */
-  --fs-2xl: 26px; /* 区块标题（小） */
-  --fs-3xl: 30px; /* 区块标题 */
-  --fs-4xl: 34px; /* 页面标题（小） */
-  /* 比 4xl 更大的标题一律用 clamp() 写在 site.css 后面的标题规则里，不在此列 */
-
-  /* 行高三档：紧=标题、中=界面文字、松=长文。正文之外的文字默认取 snug */
+  --fs-3xs: 11.5px;
+  --fs-2xs: 12px;
+  --fs-xs: 13px;
+  --fs-sm: 14px;
+  --fs-md: 15px;
+  --fs-base: 16px;
+  --fs-lg: 17px;
+  --fs-xl: 20px;
+  --fs-2xl: 26px;
+  --fs-3xl: 30px;
+  --fs-4xl: 34px;
   --lh-tight: 1.35;
   --lh-snug: 1.6;
   --lh-normal: 1.75;
   --lh-relaxed: 1.9;
-
-  /* 字重三档。规则：400=正文，600=按钮/强调标签，700=标题碑刻（衬线标题专用） */
   --fw-normal: 400;
   --fw-medium: 600;
   --fw-bold: 700;
-
-  /* 阅读栏宽 */
   --measure: 68ch;
 }
 
-/* 井外主题：逃逸完成后的冷灰蓝档案（头部 LOC 开关切换，localStorage 记忆）
-   改井外配色 → 只改这个块，见 docs/manual.md §3.3 */
-:root[data-theme='out'] {
-  --ink-0: #f2f5f9;
-  --ink-1: #e7ecf3;
-  --ink-2: #d9e1eb;
-  --line: rgba(14, 20, 29, 0.26);
-  --text-0: #0e141d;
-  --text-1: #55606f;
-  --signal: #b45309;
-  --signal-dim: rgba(180, 83, 9, 0.4);
+/* ---------- 1. 根层令牌：方角、时长、纸面与滚动契约 ---------- */
+html:root {
+  --r-sm: 0px;
+  --r-md: 0px;
+  --r-pill: 999px;
+  --font-display: var(--font-serif);
+  --font-display-en: var(--font-sans);
+  --prose-size: clamp(var(--fs-lg), 0.6vw + 11.4px, var(--fs-xl));
+  --page-top: 160px;
+  --dur-fast: 0.24s;
+  --dur: 0.24s;
+  --brand-cold: var(--cold);
+  --brand-ring: var(--text-0);
+  --brand-hot: var(--hot);
+  --card-bg: var(--paper-bg);
+  --card-bg-hover: var(--paper-hover);
+  --card-brd: transparent;
+  --card-brd-hover: transparent;
+  --card-pad: var(--space-2);
+  --card-pad-lg: var(--space-3);
+  --shift: 0;
 }
 
-* {
-  box-sizing: border-box;
+/* ---------- 2. 两套主题各一份的颜色与流体纹理令牌；卡面档位只覆盖表面 ---------- */
+html:root:not([data-theme='out']) {
+  --ink-0: #0e2035;
+  --ink-1: #152b44;
+  --ink-2: #24405c;
+  --text-0: #dceafb;
+  --text-1: #a4bed9;
+  --line: rgba(220, 234, 251, 0.18);
+  --cold: #c5daf1;
+  --hot: #f2a7a0;
+  --white: #dceafb;
+  --signal: #c5daf1;
+  --signal-dim: rgba(197, 218, 241, 0.3);
+  --shadow: transparent;
+  --fluid-base: #0e2035;
+  --fluid-vein: #203e5f;
+  --fluid-tide: #134447;
+  --fluid-bloom: #373455;
+  --fluid-fallback: url('/fluid-deep.webp');
+  --paper-bg: color-mix(in srgb, var(--ink-0) 50%, transparent);
+  --paper-hover: color-mix(in srgb, var(--ink-0) 62%, transparent);
+  --panel-bg: color-mix(in srgb, var(--ink-0) 98%, transparent);
+  --panel-frost-bg: color-mix(in srgb, var(--ink-0) 78%, transparent);
+  --card-solid: #152b44;
+  --hero-cue: var(--text-0);
+  --hero-cue-accent: var(--text-0);
 }
 
+html:root[data-theme='out'] {
+  --ink-0: #edf4fd;
+  --ink-1: #dce9f8;
+  --ink-2: #c5d8ee;
+  --text-0: #19344f;
+  --text-1: #344e68;
+  --line: rgba(25, 52, 79, 0.18);
+  --cold: #254e74;
+  --hot: #923b3b;
+  --white: #19344f;
+  --signal: #254e74;
+  --signal-dim: rgba(37, 78, 116, 0.3);
+  --shadow: transparent;
+  --fluid-base: #edf4fd;
+  --fluid-vein: #a6ccf1;
+  --fluid-tide: #afe0de;
+  --fluid-bloom: #cec8f0;
+  --fluid-fallback: url('/fluid-light.webp');
+  --paper-bg: color-mix(in srgb, #ffffff 55%, transparent);
+  --paper-hover: color-mix(in srgb, #ffffff 68%, transparent);
+  --panel-bg: color-mix(in srgb, #edf4fd 98%, transparent);
+  --panel-frost-bg: color-mix(in srgb, #ffffff 78%, transparent);
+  --card-solid: #ffffff;
+  --hero-cue: var(--text-0);
+  --hero-cue-accent: var(--text-0);
+}
+
+html:root[data-card-surface='solid'] {
+  --card-bg: var(--card-solid);
+  --card-bg-hover: var(--card-solid);
+}
+
+/* ---------- 3. 基线：盒模型、滚动、选区、焦点环与滚动条 ---------- */
+* { box-sizing: border-box; }
 html {
   scroll-behavior: smooth;
-  /* 预留滚动条槽位：长短页切换时视口宽度不变，消除横向抽搐 */
   scrollbar-gutter: stable;
-  /* 裁剪越界的装饰层（满屏底片、光晕一类）：避免横向滚动导致页面左右抖动/缩放 */
-  overflow-x: hidden;
   overflow-x: clip;
-  /* 手机触控：点按不再闪一圈灰底（指针反馈已经负担着这个语义），iOS 不自作主张放大正文 */
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
-
 body {
   margin: 0;
   background: var(--ink-0);
@@ -112,329 +133,13 @@ body {
   line-height: var(--lh-normal);
   -webkit-font-smoothing: antialiased;
 }
-
-::selection {
-  background: var(--cold);
-  color: var(--ink-0);
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-:focus-visible {
-  outline: 2px solid var(--cold);
-  outline-offset: 3px;
-}
-
-/* 仪表读数样式：全站所有“仪器文字”共用（等宽 · 大写 · 宽字距） */
-.readout {
-  font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  line-height: var(--lh-snug);
-  letter-spacing: 0.08em;
-  color: var(--text-1);
-  text-transform: uppercase;
-}
-
-/* 移动端输入框 ≥16px，避免 iOS 聚焦自动缩放 */
-@media (max-width: 720px) {
-  input,
-  textarea,
-  select {
-    font-size: 16px;
-  }
-}
-
-/* 系统开启“减弱视觉效果”时：全局关停动画。
-   轨迹场装置另有静态轨迹图降级（阶段一实现）。 */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* ---------- 以下小节编号沿用合并前 neo.css 的编号（实际到 §11，含 5b/5c/6b/6c/6d），文档按它引用 ---------- */
-
-/* ---------- 0. 展示层子集字体 ---------- */
-/* 仅 --font-display（标题 / 卡名 / 抽屉项）使用，正文继续走系统宋体栈。
-   源 Noto Serif SC（SIL OFL 1.1），经 scripts/build_font.mjs 裁切 + wght=700 实例化，
-   并按 unicode-range 分片（@font-face 在文件顶部的 font-display.css 里，生成物勿手改）；
-   产物与许可见 src/assets/fonts/，重跑：npm run font:build。 */
-
-/* 英文刊头专用 Didone 子集（仅大写+空格），由 scripts/build_font_didone.mjs 裁切。
-   woff2 落地前这条会 404 并回落到 --font-display，属预期中间态；跑完构建即消失。 */
-@font-face {
-  font-family: 'EN Display Didone';
-  src: url('../assets/fonts/en-display-didone-700.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* ---------- 1. 非颜色令牌 ---------- */
-html:root {
-  --r-sm: 8px;
-  --r-md: 14px;
-  --r-pill: 999px;
-
-  /* 标题用衬线：黑洞叙事需要碑刻感。
-     首选项为自托管子集（只覆盖展示层用字），其后回落系统宋体栈——Windows 上会落到 SimSun。 */
-  --font-display: 'EN Display Serif', var(--font-serif);
-
-  /* 英文刊头专用：高对比 Didone 子集（仅大写+空格）。优先自托管，其次本机已装的
-     同款/同族 Didone，最后回落 --font-display——子集未落地时首页标题不至于裸奔。 */
-  --font-display-en: 'EN Display Didone', 'Playfair Display', 'Bodoni MT', 'Didot',
-    var(--font-display);
-
-  /* 长文正文字号（.en-prose）：随视口在 --fs-lg 与 --fs-xl 两档之间插值，两端都是刻度上的档，
-     不新造字号。宽屏上 17px 相对屏宽偏小，但栏宽不能单独放——汉字一行超过 ~44 字就读着累，
-     所以让字号和栏宽一起长（栏宽在 §6c 按这枚字号算）。
-     --measure（68ch）不在这里定：它属结构刻度，唯一来源是文件顶部的 :root 块。 */
-  --prose-size: clamp(var(--fs-lg), 0.6vw + 11.4px, var(--fs-xl));
-  /* 次级页内容顶部留白：所有 .en-shell 页面共用，避开固定顶栏 */
-  --page-top: 120px;
-
-  /* 指针反馈两档时长：颜色 / 描边用 fast，位移 / 缩放用 dur。
-     只管"鼠标点到的东西怎么回应"这一件事——入场动画、光晕缓绽各有既定手感，不归这两档管。
-     站内原先飘着 0.22 / 0.24 / 0.25 / 0.28 / 0.3 / 0.32 / 0.5 七个值，读起来就是"不统一"。 */
-  --dur-fast: 0.22s;
-  --dur: 0.3s;
-  /* 指针反馈两档位移：nudge = 行内元素被指到时右移（卡内标题、曲名、抽屉箭头、↗ 箭头都算），
-     lift = 整枚控件抬起（按钮、图标钮、后台图片格）。原先同一手势有 8 / 5 / 4px 与 -1 / -2px 三个值。 */
-  --nudge: 4px;
-  --lift: -2px;
-
-  /* 品牌色：顶栏吸积环签名专用。--brand-cold 是固定的核心色温，
-     --brand-ring 是它按主题兑入 --cold 后的环面色。固定色在浅底上只有 1.61:1（读成"禁用"），
-     兑过之后浅色约 #5085ea（3.26:1）；深色 --cold 本身就是 #8ec9ff，混完不变。
-     用 color-mix 而不是两块各写一枚字面量：主题一改环跟着走，不会留下第二份色值。 */
-  --brand-cold: #8ec9ff;
-  --brand-ring: color-mix(in srgb, var(--brand-cold) 45%, var(--cold));
-  --brand-hot: #ff5c39;
-
-  /* 卡面：全站唯一色面（文章卡 / 图片格 / 后台面板都从这里取，§6c 的阅读底板也取它）。
-     resting 档 = **不透底**：卡面取 --card-solid（浅色 #ffffff / 深色不透明的 --ink-1），
-     hover 只掺 6% 冷色——再亮就没得亮了。
-     **填充不负责可读性**这条在两个档位上都成立（那是暗带的活）；不透底只是把"这是一组"换成
-     "这是一块实板"，代价是底片被卡面完全挡掉，风景只剩卡片之间的缝隙。
-     另一档 'glass'（设置卡「卡片颜色 · 半透明」，见 §3 之后的门控块）是这套卡原本的样子：
-     52% / 62%。实测填充相对带内天空底只有 1.04~1.14:1 的表面比（肉眼几乎看不出），卡片认得出
-     边界靠的是 --card-brd 那根发丝线；原先 44%→72% 的 hover 跳幅更是只有 1.05:1，等于没有，
-     所以收窄成 62%（悬停强调交给边线与 .en-spike）。52/62 是**实测区间内的口味值**，不是算出来的。
-     --card-bg 一处同时驱动卡片与 §6c 的阅读底板：设置卡「卡片颜色」那档开关翻一次，两处一起翻。 */
-  --card-bg: var(--card-solid);
-  --card-bg-hover: color-mix(in srgb, var(--card-solid) 94%, var(--cold));
-  --card-brd: var(--line);
-  --card-brd-hover: color-mix(in srgb, var(--cold) 55%, transparent);
-  --card-pad: var(--space-2);
-  --card-pad-lg: var(--space-3);
-
-  /* 底片（.sub-plate）的两枚可调参数。
-     --plate-blur  初值 = 12px（拉满，作者的默认口味），运行时由设置面板的滑杆以行内样式覆盖
-                   <html>。用户拖到 0 时 App.vue 那条 filter 规则整个不匹配（门控是
-                   html[data-plate-blur]），那一档才真的不建渲染面。三处默认值必须同口径：
-                   这里、lib/plate.js 的 BLUR_DEFAULT、index.html 首帧内联，由测试钉住。
-                   来源池是 plates-src/（深色压暗底烘自 plate1.jpg，浅色抽屉底烘自 plate4.jpg）。 */
-  --plate-blur: 12px;
-
-  /* 运行时由 App.vue 写入：滚动深度 0..1 */
-  --shift: 0;
-}
-
-/* ---------- 2. 深色（也是 data-theme 缺失时的兜底块） ---------- */
-/* 选择器写成 :not([data-theme='out']) 而不是 [data-theme='well']，所以属性没写上时
-   这里就是渲染结果。首开默认浅色由 index.html 决定，与此无关。 */
-html:root:not([data-theme='out']) {
-  /* 2026-11-15（作者「整体比较偏黑」）：#020204 / #0a0a10 / #15151d → 下面三档。
-     旧值近纯黑（亮度 2.2 级），叠上压暗照片后整页 94% 的像素低于 40 级，读作一块黑板。
-     现在抬到深蓝夜色：页底 ~13 级、面板 ~22 级、抬升面 ~33 级，仍是明确的夜，
-     但天空与山体有了层次。色相留在冷蓝一侧（B > G > R），与 --cold 同族。
-     烘图脚本的天空纱必须跟着落到同一个 --ink-0，否则首屏横带顶边会出现一道横杠
-     （build_plate_bg.ps1 的 veilTopColor，两处一起改）。 */
-  --ink-0: #0b0e16;
-  --ink-1: #141821;
-  --ink-2: #202634;
-
-  --text-0: #f4f1ea;
-  --text-1: #8f8c96;
-  --line: rgba(244, 241, 234, 0.13);
-
-  /* 冷暖双色 */
-  --cold: #8ec9ff;
-  --hot: #ff5c39;
-  --white: #fff7ed;
-
-  /* 共享旧组件的强调色：深色主题下交给蓝移 */
-  --signal: #8ec9ff;
-  --signal-dim: rgba(142, 201, 255, 0.36);
-
-  /* 首页接缝波脊（`.wave` 的填充与脊线，装饰层）。只长在折线以上，深色是"光加在近黑底上"：
-     接缝色 78%（对 --ink-0 7.24:1），向脊顶提亮到 92%（9.97:1）做竖向渐变。
-     两端都用实色混、不用 alpha——同一层里上下不齐会读成脏边；整层的半透明交给 path 的
-     fill-opacity（0.16 / 0.09），这样照片透上来是均匀的。 */
-  --wave-ink-top: color-mix(in srgb, var(--cold) 92%, var(--ink-0));
-  --wave-ink: color-mix(in srgb, var(--cold) 78%, var(--ink-0));
-
-  /* 抬升阴影：深色主题下即近黑。浅色主题必须换成底色同族的深色，
-     否则直接拿 --ink-2 当阴影会在浅底上晕出一圈浅淡的光斑 */
-  --shadow: rgba(0, 0, 0, 0.62);
-  --plate-img: url('/plates/plate-bg-deep.jpg'); /* 抽屉底：plate1 烘出的压暗底，单张常驻（2026-11-07 起不再三档指向同一张装轮播） */
-  --plate-img-sm: url('/plates/plate-bg-deep-sm.jpg'); /* 手机档：同图 1280px 重采样（运行时还有 12px 模糊），0.12MB → 0.04MB */
-  /* 次级页未吸顶顶栏的字色（压在底片上）：deep 顶带近黑，字取 --text-0、
-     hover / 选中 / 下划线保留 --cold 那枚亮蓝（压得住）。消费方在 SiteHeader 的 .plate 规则。 */
-  --plate-hdr: var(--text-0);
-  --plate-fg: var(--cold);
-  --hero-cue: var(--text-0);
-  --hero-cue-accent: var(--cold);
-  --hero-cue-shadow: rgba(11, 14, 22, 0.65);
-  --hero-img: url('/plates/plate-hero-deep.jpg'); /* 首屏的地景底：与亮色同一座山（同一取景的压暗版），星轨以 lighter 叠在它上面 */
-  --hero-img-sm: url('/plates/plate-hero-deep-sm.jpg'); /* 手机档：同取景 1800px 重采样，0.90MB → 0.06MB */
-  /* 首屏第一帧的替身：36px 宽的模糊底（0.46KB data URI）随样式表一起到，真图不透明、load 完自然盖住 */
-  --hero-lqip: url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAALACQDASIAAhEBAxEB/8QAGAAAAwEBAAAAAAAAAAAAAAAAAAIEAQb/xAAeEAACAgIDAQEAAAAAAAAAAAAAAQIDERIhUVIxQv/EABYBAQEBAAAAAAAAAAAAAAAAAAEAAv/EABURAQEAAAAAAAAAAAAAAAAAAAAR/9oADAMBAAIRAxEAPwDklTR5Qk40RXEU2SbPH1i5fHJuCqIOrL2gh9aH+UTZMy+xgqlxp8oCZSfYBFX/2Q==');
-
-  /* 阅读底板（.en-glass，文章页与项目详情页共用）的填充已并给卡面那枚 --card-bg，
-     由设置卡「卡片颜色」两档一起驱动。这里只留无 backdrop-filter 时的兜底：半透明那一档
-     糊不出玻璃，就把不透明度抬到 78% 顶住隔离（不透底档本来就挡死，用不到它）。 */
-  --panel-frost-bg: color-mix(in srgb, var(--ink-0) 78%, transparent); /* 无 backdrop-filter 时的兜底 */
-
-  /* 卡面的 resting 色面（--card-bg 默认就取它，半透明那一档才绕开它）。深色刻意不给白：#fff 压在
-     --ink-0 的近黑页底上是一块块刺眼的白板，卡内文字还得跟着翻色。这里给本主题的不透底面板色，
-     比 52% 半透时略亮一档——语义是"卡片不透背景"，不是"卡片变白"。 */
-  --card-solid: var(--ink-1);
-
-}
-
-/* ---------- 3. 白矮冷调（浅色） ---------- */
-html:root[data-theme='out'] {
-  --ink-0: #f2f5f9;
-  --ink-1: #e7ecf3;
-  --ink-2: #d9e1eb;
-
-  --text-0: #0e141d;
-  --text-1: #55606f;
-  --line: rgba(14, 20, 29, 0.15);
-
-  /* 两枚语义色按 scripts/check_contrast.mjs 的浅色判据定（对 --ink-0 必须 ≥5.5:1）：
-     旧值 #2563eb / #c2410c 各自只有 4.73:1 与 4.74:1，差半档——不是口味偏亮，是不达标。
-     各往深一档取同族色，观感仍是鲜蓝 / 焦橙，实测 6.13:1 与 6.68:1，余量 0.6 以上。
-     --hot 只留给当前播放与错误，仍按同一判据取深一档。 */
-  --cold: #1d4ed8;
-  --hot: #9a3412;
-  --white: #24405f;
-
-  /* --signal 是旧组件借用的蓝移，必须与 --cold 同值——深色那侧也是配对的 */
-  --signal: #1d4ed8;
-  --signal-dim: rgba(29, 78, 216, 0.3);
-
-  /* 首页接缝波脊。整条只长在折线以上，浅色是"墨压浅底"，`--cold` 那枚 6.13:1 是为**交互**
-     定的，装饰带照抄就太重（实测 core 90% 合成后 5.06:1）。与 `--ink-0` 相混而不是调 alpha：
-     同一层里上下要是一条匀色，实色混比半透明干净。
-     接缝 70%（3.40:1），向脊顶淡出到 66%（3.13:1，仍压着非文本 3:1 线）；
-     浅底忌糊，脊线不带辉光（`StarTrails.drawStar` 同一个理由）。 */
-  --wave-ink-top: color-mix(in srgb, var(--cold) 66%, var(--ink-0));
-  --wave-ink: color-mix(in srgb, var(--cold) 70%, var(--ink-0));
-
-  /* 浅色主题的阴影必须走底色同族的深色（不能复用深色主题那枚近黑，也不可用偏亮的 --ink-2）。
-     (14,20,29) 就是 --text-0 的字节值——旧值 (23,21,15) 是冷色化之前的旧墨色，跟着一起收冷。 */
-  --shadow: rgba(14, 20, 29, 0.22);
-  /* 折线以下的抽屉底（.sub-plate）。2026-11-07 起轮播收敛成单张常驻：作者定的默认是
-     「浅色底片 · 其三」，原先另两张（源图 plate1/plate3）撤出轮播——plate1 的源图仍留在
-     plates-src/，因为深色那套的 plate-bg-deep.jpg 是它烘的；plate3 挪去 photos-src/ 待用。
-     文件名里的号是**源图号**，不是第几张，别为了序号连贯重烘改名，build_plate_bg.ps1 按源图号认它。 */
-  --plate-img: url('/plates/plate-bg-paper4.jpg');
-  --plate-img-sm: url('/plates/plate-bg-paper4-sm.jpg'); /* 手机档：1280px 重采样；底片运行时糊 12px，降采样看不出来 */
-  /* 次级页未吸顶顶栏的字色（压在底片上）：paper4 顶带暗（p50 亮度 0.014），整条落纸色，
-     --cold 亮蓝压上去只有 1.8:1 所以也不在 hover / 选中档。消费方在 SiteHeader 的 .plate 规则。 */
-  /* 临时测试：浅色不再压照片底片，顶栏未吸顶时按普通墨色字落在近白页底上 */
-  --plate-hdr: var(--text-0);
-  --plate-fg: var(--cold);
-  /* 首屏地景仍在，下滑提示压在暗山体上保持浅色（与 --ink-0 同值，但语义独立） */
-  --hero-cue: #f2f5f9;
-  --hero-cue-accent: #f2f5f9;
-  --hero-cue-shadow: rgba(11, 14, 22, 0.78);
-  --hero-img: url('/plates/plate-hero.jpg'); /* 首屏的地景底：亮色下墨色星轨以 source-over 压在它上面。暗色是同一张取景的压暗版（plate-hero-deep），两套共用一条山脊折线 */
-  --hero-img-sm: url('/plates/plate-hero-sm.jpg'); /* 手机档：同取景 1800px 重采样，1.45MB → 0.09MB */
-  /* 首屏第一帧的替身：36px 宽的模糊底（0.52KB data URI）随样式表一起到，真图不透明、load 完自然盖住 */
-  --hero-lqip: url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAALACQDASIAAhEBAxEB/8QAGAABAAMBAAAAAAAAAAAAAAAABgACBAP/xAAlEAACAgEDAQkAAAAAAAAAAAABAgADEQQSIQUGExUiMjNBkaH/xAAXAQEAAwAAAAAAAAAAAAAAAAACAQME/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMTUf/aAAwDAQACEQMRAD8ARrruObv2ZdX1xaVIrs3vBQutC4Dt9zj3jnaSxmhY+lbkhbp+0lm5heTj4ImrxxWGRYwg7cwxzKM7DPmMbgg2F7db591pIPFj49Rkh1k3P//Z');
-
-  /* 阅读底板的兜底色：同深色块那一条——底板填充走 --card-bg，这里只在浏览器不支持
-     backdrop-filter 时接管（写成 color-mix 而非抄字面量：这块面的语义就是"底色的 78%"，
-     抄死值会在下次改 --ink-0 时静默落后，亮色冷色化那一批就是这么漏掉一处表面的）。 */
-  --panel-frost-bg: color-mix(in srgb, var(--ink-0) 78%, transparent); /* 无 backdrop-filter 时的兜底 */
-
-  /* 卡面的 resting 色面：浅色这里就是字面的纯白。语义与深色那枚相同（卡片不透背景），
-     色面各按主题给，见深色块那一条。 */
-  --card-solid: #ffffff;
-
-}
-
-/* ---------- 3a. 手机档地景 ----------
-   窄屏把首屏照片换成同取景的 1800px 重采样版（亮 1.45MB → 0.09MB，深 0.90MB → 0.06MB），
-   抽屉底片换 1280px 版（浅 0.63MB → 0.21MB、深 0.12MB → 0.04MB；运行时还糊 12px，看不出来）。
-   四张手机档由 npm run bg:build 末尾的 Resample 从桌面成品降采样生成（2026-11-15 起；
-   此前是手工烘的，重烘桌面时会静默漏掉它们，窄屏于是一直用着旧调色）。
-   断点必须与 index.html 首帧 preload 里那条 matchMedia 是同一个数：预加载错版本等于白下
-   一张，首屏反而更慢；tests/hero-preload.test.mjs 从两边解析出来对拍。
-   主题块的选择器是 (0,2,1)，所以这里也写成主题选择器、放在两套主题块之后，靠层叠扳 --hero-img。
-   html.hero-pending 由首帧脚本在手机首页挂上：展示衬线的 CJK 分片先不取，正文标题落到系统宋体，
-   把下行让给 LCP；照片 load 完 App.vue 摘类，字体再换回来（桌面的 Didone 刊头不受影响，
-   它走 --font-display-en）。 */
-html.hero-pending {
-  --font-display: var(--font-serif);
-}
-
-@media (max-width: 720px) {
-  html:root[data-theme='out'],
-  html:root[data-theme='well'] {
-    --hero-img: var(--hero-img-sm);
-    --plate-img: var(--plate-img-sm);
-  }
-}
-
-/* ---------- 3b. 卡面档位：半透明 ----------
-   设置卡里「半透明」那一档，属性由 lib/surface.js 与 index.html 首帧内联写到
-   <html data-card-surface='glass'>。默认档（不透底）就是上面 `html:root` 那组卡片令牌自己的值——
-   **没有这个属性也照样成立**，所以这条只服务偏离默认的那一侧。
-   放在两套主题块之后是按层叠来的：这条与主题块同为 (0,2,1)，靠后写才扳得动 --card-bg。
-   只动填充，不动边线（--card-brd 仍是发丝线），也不动 hover 的强调分工。 */
-html:root[data-card-surface='glass'] {
-  --card-bg: color-mix(in srgb, var(--ink-1) 52%, transparent);
-  --card-bg-hover: color-mix(in srgb, var(--ink-1) 62%, transparent);
-}
-
-/* ---------- 4. 基线 ---------- */
-html:root body {
-  background: var(--ink-0);
-  color: var(--text-0);
-  font-family: var(--font-sans);
-}
-
-html:root main {
-  z-index: 2;
-}
-
-html:root ::selection {
-  background: var(--cold);
-  color: var(--ink-0);
-}
-
-html:root :focus-visible {
-  outline: 2px solid var(--cold);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
-
-/* 仅供读屏：视觉隐藏但留在可访问性树里（路由播报、跳转提示等） */
-html:root .sr-only {
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; }
+button, a[href], label, summary { cursor: pointer; }
+button:disabled { cursor: default; }
+::selection { background: var(--cold); color: var(--ink-0); }
+:focus-visible { outline: 2px solid var(--cold); outline-offset: 4px; }
+.sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -445,886 +150,160 @@ html:root .sr-only {
   border: 0;
   clip-path: inset(50%);
 }
-
-/* ------------------------------------------------------------------
-    统一光标系统：
-    1) 正文/标题等任何点击都不出现 I 形文本竖线（cursor: default, caret 透明）
-    2) 可交互元素（链接/按钮/标签）→ 手型
-    3) 仅真正的输入框保留 I 形光标与插入竖线（caret）
-    用 :where() 把基础规则特异性归零，让 pointer/text 规则能覆盖它。
-    ------------------------------------------------------------------ */
-html:root :where(:not(input):not(textarea):not([contenteditable='true'])) {
-  cursor: default;
-  caret-color: transparent;
-}
-
-html:root a[href],
-html:root button,
-html:root label,
-html:root summary {
-  cursor: pointer;
-}
-
-html:root input,
-html:root textarea,
-html:root [contenteditable='true'] {
-  cursor: text;
-  caret-color: var(--cold);
-}
-
-html:root ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-html:root ::-webkit-scrollbar-track {
-  background: transparent;
-}
-html:root ::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--text-1) 70%, transparent);
-  border-radius: var(--r-pill);
-}
-
-/* ---------- 5. 骨架与文字层级 ---------- */
-/* 次级页空白滚动余量：页脚压出首屏，且内容末尾与页脚之间恒留空白（类由 App.vue 挂载，首页除外） */
-html:root main.en-sub {
-  min-height: calc(100vh + 140px);
-  min-height: calc(100svh + 140px);
-  padding-bottom: 140px;
-}
-
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: var(--r-pill); }
+/* ---------- 4. 布局骨架：页壳、页头与标题角色 ---------- */
+main { position: relative; z-index: 2; min-height: calc(100svh - 128px); }
+main.en-sub { min-height: 100svh; padding-bottom: var(--space-5); }
 .en-shell {
   position: relative;
-  max-width: 1120px;
+  max-width: 784px;
   margin: 0 auto;
-  padding: var(--space-5) var(--space-3);
+  padding: var(--page-top) var(--space-3) var(--space-5);
 }
-
-@media (max-width: 720px) {
-  .en-shell {
-    padding: var(--space-4) var(--space-2);
-  }
-}
-
-.en-eyebrow {
+.en-head {
   display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  margin: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+}
+.en-head .en-h2, .en-head .en-lede { margin: 0; text-align: left; }
+.en-title { font-size: clamp(40px, 11vw, 132px); font-weight: var(--fw-bold); line-height: 1.06; margin: var(--space-2) 0; }
+.en-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(var(--fs-4xl), 3.6vw, 44px);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.015em;
+  line-height: var(--lh-tight);
+  text-wrap: balance;
+  margin: 0 0 var(--space-2);
+}
+.en-lede { max-width: var(--measure); color: var(--text-1); font-family: var(--font-serif); font-size: var(--fs-lg); line-height: var(--lh-relaxed); text-wrap: pretty; margin: 0 0 var(--space-3); }
+/* ---------- 5. 等宽读数与眉标 ---------- */
+.en-mono, .en-eyebrow, .readout {
   font-family: var(--font-mono);
   font-size: var(--fs-2xs);
   line-height: var(--lh-snug);
   letter-spacing: 0.06em;
   color: var(--text-1);
 }
-
-.en-title {
-  font-family: var(--font-display);
-  font-size: clamp(40px, 11vw, 132px);
-  font-weight: var(--fw-bold);
-  letter-spacing: -0.02em;
-  line-height: 1.06;
-  margin: var(--space-2) 0;
-}
-
-.en-h2 {
-  font-family: var(--font-display);
-  font-size: clamp(28px, 4.6vw, 44px);
-  font-weight: var(--fw-bold);
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-  /* 折行均衡（§4.7）：两行标题不再末行孤悬一两个字 */
-  text-wrap: balance;
-  margin: var(--space-1) 0 var(--space-2);
-}
-
-.en-lede {
-  max-width: var(--measure);
-  color: var(--text-1);
-  font-size: var(--fs-base);
-  line-height: var(--lh-relaxed);
-  /* 断行美化（§4.7）：只调末行孤字，不动其余行 */
-  text-wrap: pretty;
-  margin: 0 0 var(--space-3);
-}
-
-/* 页头一张底卡：次级页 H1/导语从「坐底片」改成「坐卡面」。白带只保顶栏那 72px，
-   页头落在 72→182px 的渐变段上，裸字实测只有 1.0~2.4:1（§3.3 那笔明账）；
-   卡面不透底档造好后字 ≥5.5:1。配方与首页章节底卡同一档：底 --card-bg、边 --card-brd、
-   圆角 --r-md，「卡片颜色」两档跟着一起翻；不建 backdrop-filter（常驻面禁令，同 §6d）。
-   本类不带 html:root 前缀，与 §6d 同一理由：页面要留形态权（如 404 的居中变体）。 */
-.en-head {
-  position: relative;
-  z-index: 0;
-  /* 标题在左、副题在右（2026-11-08 作者定）：副题贴右沿右对齐，与标题基线相齐。
-     右列 minmax(0,…) 可折行，左列 auto 按标题收宽；合集详情的面包屑与篇数行跨满两列。 */
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
-  /* 上边距 --space-3：卡顶落在羽化终点（140px）之下，白带与卡之间留一条底片，
-     免得「72px 白带 + 白卡」贴成一堵白墙（2026-10-30 作者：「顶部过于白」） */
-  margin: var(--space-3) 0 var(--space-4);
-  /* 上下对称：页头可能只有一行标题（关于页、详情页找不到态），上 lg 下 pad 会把单行推偏；
-     .en-card 内容从顶往下流、不要求居中，不吃这条 */
-  padding: var(--card-pad) var(--card-pad-lg);
-  border: 1px solid var(--card-brd);
-  border-radius: var(--r-md);
-  background: var(--card-bg);
-}
-
-.en-head .en-h2 {
-  margin: 0;
-}
-
-.en-head .en-lede {
-  justify-self: end;
-  margin: 0;
-  max-width: var(--measure);
-  text-align: right;
-}
-
-/* 详情页找不到态：.lost 按内容收宽（align-items: flex-start），页头卡要自己占满一行，
-   否则这张卡比其余页头窄一截 */
-.lost .en-head {
-  align-self: stretch;
-}
-
-/* 手机上左右两列挤不下：叠回标题在上、副题在下，副题不再贴右 */
-@media (max-width: 720px) {
-  .en-head {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .en-head .en-lede {
-    justify-self: start;
-    text-align: left;
-  }
-}
-
-/* 底片上的次要裸字（作者 2026-10-30；顶栏那套动态字色 2026-11-07 已退役）：
-   合集详情的组标题、404 的标题与导语。
-   原先一律 --text-1——压在底色亮的那档底片上只有 2.4:1 上下。抬到 --text-0 一档，
-   叠一条纸色晕（首屏刊头同一手法，§9 第 4 条）把字边从照片里裁出来，仍然不加任何底卡。
-   （合集总览的卷头 2026-12-12 起坐进卷卡，不再压底片，那三条选择器随之撤掉。） */
-html:root .block-head,
-html:root .en-shell > .tally,
-html:root .nf .title,
-html:root .nf .lede {
-  color: var(--text-0);
-  text-shadow: 0 1px 2px color-mix(in srgb, var(--ink-0) 65%, transparent);
-}
-
-.en-mono {
-  font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  line-height: var(--lh-snug);
-  letter-spacing: 0.08em;
-  color: var(--text-1);
-  text-transform: uppercase;
-}
-
-/* 观测手记：纸边铅笔字 */
-.en-note {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: var(--fs-xs);
-  line-height: var(--lh-normal);
-  color: var(--text-1);
-  transform: rotate(-1.2deg);
-  max-width: 34ch;
-}
-
-/* ---------- 5b. 状态提示（全站唯一的反馈语言） ----------
-   三种状态只用两个色 + 一个中性：
-     info（默认，= .en-note 的中性色）→ --text-1，用于"降级/提示"这类非错误信息
-     ok                               → --cold（交互色 = 一切正常，可继续交互）
-     err                              → --hot（状态色 = 需要你注意/不可继续）
-   统一以 "//" 前缀起头，与全站眉标同构；不再新增 .err/.warn/.notice 之类的一次性类。 */
-.en-note-ok,
-.en-note-err,
-.en-note-info {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  line-height: var(--lh-snug);
-  letter-spacing: 0.04em;
-}
-
-.en-note-info {
-  color: var(--text-1);
-}
-
-.en-note-ok {
-  color: var(--cold);
-}
-
-.en-note-err {
-  color: var(--hot);
-}
-
-/* ---------- 5c. 图标（全站唯一规范） ----------
-   只用单字符几何符号，不引图标字体、不用 emoji：
-     状态/开关：✦ 实心=开 · ✧ 空心=关      菜单：≡ 打开 · ✕ 关闭
-     媒体：▶ 播放 · ❚ 暂停 · » 下一首        方向：→ 站内 · ↗ 站外 · ↑ 回顶
-   规则：① 图标一律 aria-hidden，语义由所在按钮的 aria-label 承担；
-        ② 放在 .en-ico 的固定盒里（1.15em 宽 + 居中），避免不同字形宽窄不一致导致布局跳动；
-        ③ 颜色不单独指定，跟随宿主：默认 --text-1、hover --cold、激活/播放中 --hot。 */
-.en-ico {
-  display: inline-block;
-  width: 1.15em;
-  text-align: center;
-  line-height: 1;
-  flex: none;
-}
-
-/* 方向图标（.en-ico-up = ↑）被指到时朝自己那个方向让一枚 --nudge——"回到顶部"这枚按钮的
-   位移方向就是它承诺的方向。媒体符号（« »）不在此列：它们不承诺方向，动了反而读成卡顿。 */
-.en-ico-up {
-  transition: transform var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.en-btn-quiet:hover .en-ico-up {
-  transform: translateY(calc(-1 * var(--nudge)));
-}
-
-/* ---------- 6. 按钮 / 胶囊 / 输入 ----------
-   按钮体系（全站唯一）：两个尺寸 × 四种语义，其它形态都由此组合。
-     尺寸  .en-btn（默认：表单提交、页面主/次动作）· .en-btn-sm（表格行、工具条里的密集操作）
-     语义  .en-btn-primary（冷色实心，主/次导航动作用）
-           .en-btn-ghost  （发丝描边，次级动作）
-           .en-btn-danger （描边 + hover 转热色，破坏性动作：删除/禁用）
-           .en-btn-quiet  （无框纯文字，附注动作：复制/回顶/退出登录）
-   文字一律用 --font-sans；等宽只留给"仪器文字"（.readout/.en-mono/.en-chip）。
-   **唯一例外是 .en-btn-quiet**：它从不单独出现，总是嵌在等宽的元信息里（文章页眉、页脚、
-   抽屉底），按 sans 写就是在一行仪器文字中间夹进第三种字面。
-   状态一律三态：hover 抬升、active 回落、disabled 置灰且不再抬升。 */
+.en-eyebrow { display: flex; align-items: center; gap: var(--space-1); margin: 0; }
+.en-note { font-family: var(--font-serif); font-style: italic; font-size: var(--fs-xs); color: var(--text-1); max-width: 34ch; }
+.en-note-ok, .en-note-err, .en-note-info { margin: 0; font-family: var(--font-mono); font-size: var(--fs-xs); line-height: var(--lh-snug); }
+.en-note-info { color: var(--text-1); }
+.en-note-ok { color: var(--cold); }
+.en-note-err { color: var(--hot); }
+.en-ico { display: inline-block; width: 1.15em; text-align: center; line-height: 1; flex: none; }
+/* ---------- 6. 控件：裸钮、胶囊、标签、输入与透镜 ---------- */
 .en-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-0);
-  min-height: 40px;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--r-pill);
-  border: 1px solid transparent;
-  background-color: transparent;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: var(--space-1) 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
   color: var(--text-0);
   font-family: var(--font-sans);
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
   line-height: var(--lh-tight);
-  text-align: center;
   text-decoration: none;
-  /* 按钮常嵌在 .readout/.en-mono 里，二者会继承大写转换，必须显式复位 */
   text-transform: none;
-  cursor: pointer;
-  transition:
-    transform var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow var(--dur-fast) ease,
-    border-color var(--dur-fast) ease,
-    color var(--dur-fast) ease,
-    background-color var(--dur-fast) ease;
+  transition: color var(--dur-fast), opacity var(--dur-fast);
 }
-
-.en-btn-sm {
-  min-height: 28px;
-  padding: 0 var(--space-1);
-  font-size: var(--fs-2xs);
-}
-
-.en-btn:hover {
-  transform: translateY(var(--lift));
-}
-
-.en-btn:active {
-  transform: translateY(0) scale(0.98);
-}
-
-.en-btn:disabled,
-.en-btn[aria-disabled='true'] {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.en-btn:disabled:hover,
-.en-btn[aria-disabled='true']:hover {
-  transform: none;
-  box-shadow: none;
-}
-
-/* 冷移实心：主/次导航动作 */
-.en-btn-primary {
-  background: var(--cold);
-  color: var(--ink-0);
-}
-
-.en-btn-primary:hover {
-  box-shadow: 0 0 0 1px var(--cold), 0 8px 26px -10px var(--cold);
-}
-
-.en-btn-ghost,
-.en-btn-danger {
-  border-color: var(--line);
-}
-
-.en-btn-ghost:hover {
-  border-color: var(--cold);
-  color: var(--cold);
-}
-
-.en-btn-danger:hover {
-  border-color: var(--hot);
-  color: var(--hot);
-}
-
-/* 附注动作：没有边框、没有底色，只有颜色变化。字面走仪器那一档（与 .en-mono 同值同族）。 */
-.en-btn-quiet {
-  font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  /* 原先 min-height:0 + 上下 4px、横向 0，实测命中区约 23px 高、宽正好等于文字宽，
-     低于 WCAG 2.5.8 的 24×24 下限；横向各给一枚 space-1，让指尖有地方落 */
-  min-height: 24px;
-  padding: var(--space-0) var(--space-1);
-  border: 0;
-  color: var(--text-1);
-}
-
-.en-btn-quiet:hover {
-  transform: none;
-  color: var(--cold);
-}
-
-/* 筛选胶囊 / 页签：与按钮分工不同——这类是"仪器文字"（等宽、宽字距、无位移），
-   选中态用交互色（冷），把热色完整让给"主动作"。
-   色面走卡面那一套（--card-bg / --card-brd），所以设置卡「卡片颜色」两档一起管着它：
-   不透底档下是一枚实心小胶囊，半透档下和卡片一同透底。 */
+.en-btn:hover { color: var(--cold); text-decoration: underline; text-underline-offset: 6px; }
+.en-btn-sm, .en-btn-quiet { font-size: var(--fs-2xs); font-family: var(--font-mono); }
+.en-btn-quiet { color: var(--text-1); }
+.en-btn-danger { color: var(--hot); }
+.en-btn:disabled, .en-btn[aria-disabled='true'] { opacity: 0.35; pointer-events: none; }
 .en-chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-0);
-  min-height: 28px;
-  padding: 0 var(--space-1);
-  border-radius: var(--r-pill);
-  border: 1px solid var(--card-brd);
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: var(--space-0) var(--space-1);
+  border: 0;
+  border-radius: 0;
   color: var(--text-1);
-  font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  background: var(--card-bg);
-  transition:
-    color var(--dur-fast),
-    border-color var(--dur-fast),
-    background var(--dur-fast);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  background: none;
+  transition: color var(--dur-fast);
 }
-
-.en-chip:hover {
-  color: var(--cold);
-  border-color: var(--card-brd-hover);
-  background: var(--card-bg-hover);
-}
-
-.en-chip.on {
-  color: var(--cold);
-  border-color: var(--cold);
-  background: var(--card-bg-hover);
-}
-
-.en-tag {
-  display: inline-flex;
-  padding: 0 var(--space-1);
-  border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--cold) 14%, transparent);
-  color: var(--cold);
-  font-family: var(--font-mono);
-  font-size: var(--fs-3xs);
-  line-height: var(--lh-snug);
-  letter-spacing: 0.06em;
-}
-
-/* 单行输入 / 搜索：一块卡面底板（与 .en-card 同一组色面令牌，故「卡片颜色」两档同样驱动它）。
-   多行文本域见下方 textarea.en-field —— 形态规则全站只有这一条。 */
+.en-chip::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0; }
+.en-chip:hover, .en-chip.on { color: var(--text-0); }
+.en-chip:hover::before, .en-chip.on::before { opacity: 1; }
+.en-tag { display: inline-flex; padding: 0 var(--space-1) 0 0; color: var(--text-1); font-family: var(--font-mono); font-size: var(--fs-2xs); line-height: var(--lh-snug); }
 .en-field {
   width: 100%;
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--card-brd);
-  border-radius: var(--r-sm);
-  background: var(--card-bg);
+  padding: var(--space-1) 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
   color: var(--text-0);
   font-family: var(--font-sans);
-  font-size: var(--fs-md);
-  line-height: var(--lh-snug);
-  transition:
-    border-color var(--dur-fast),
-    background var(--dur-fast);
+  font-size: var(--fs-base);
+  transition: border-color var(--dur-fast);
 }
-
-/* 占位文字不再额外减淡：--text-1 已是对页底 ≥4.5:1 的次文字色（check_contrast 的判据），
-   再叠 0.7 透明度会把浅色主题下的对比度压到 3:1 以下。占位与真实输入靠颜色区分即可。 */
-.en-field::placeholder {
-  color: var(--text-1);
-}
-
-.en-field:hover {
-  border-color: var(--card-brd-hover);
-}
-
-.en-field:focus,
-.en-field:focus-visible {
-  outline: none;
-  border-color: var(--cold);
-  background: var(--card-bg-hover);
-}
-
-.en-field:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* 多行文本域：同一块底板，只是更高、可纵向拉伸 */
-textarea.en-field {
-  min-height: 88px;
-  resize: vertical;
-}
-
-/* 移动端：输入框 ≥16px，防 iOS 聚焦自动放大 */
-@media (max-width: 720px) {
-  html:root .en-field {
-    font-size: 16px;
-  }
-}
-
-/* 触控设备：可点目标不小于 44×44（WCAG 2.5.5 / iOS HIG），只影响手指，不动鼠标观感 */
-@media (pointer: coarse) {
-  html:root .en-btn {
-    min-height: 44px;
-  }
-
-  html:root .en-chip {
-    min-height: 44px;
-    padding-left: 18px;
-    padding-right: 18px;
-  }
-}
-
-/* ---------- 6b. 引力响应微交互基元 ----------
-   全站 hover 语言：指针透镜光斑 + 左缘标记垂直生长 + 文字弹簧位移 + 高光扫过。
-   全部源自「引力」概念：靠近即被吸引、被点亮。 */
-
-/* 指针透镜光斑（配合 src/lib/lens.js 写入的 --lx/--ly）
-   光斑本体是一张静止的径向渐变（只栅格化一次），跟随指针全靠 transform 位移；
-   若沿用「每帧改 gradient 中心 / background-position」的写法，元素会持续重绘。
-   transform 变化只有在该元素成为独立合成层时才不触发重绘，故 hover 期申请 will-change。 */
-.en-lens {
+.en-field::placeholder { color: var(--text-1); }
+.en-field:focus { outline: none; border-color: var(--cold); }
+.en-field:disabled { opacity: 0.35; }
+textarea.en-field { min-height: 88px; resize: vertical; }
+.en-lens { position: relative; overflow: hidden; }
+.en-lens > .bar { position: absolute; left: var(--space-2); top: var(--space-3); width: 5px; height: 5px; border-radius: 50%; background: var(--text-0); opacity: 0; transition: opacity var(--dur-fast); }
+.en-lens:hover > .bar, .en-lens:focus-visible > .bar { opacity: 1; }
+.en-spike { display: none; }
+/* ---------- 7. 表面：卡与阅读纸层（方角、无描边、无投影） ---------- */
+.en-card {
   position: relative;
-  /* 裁住跟随指针的光斑，使其不越出宿主边界（原先靠 inset:0 天然对齐） */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background: var(--card-bg);
   overflow: hidden;
+  color: inherit;
+  transition: background var(--dur-fast), color var(--dur-fast);
 }
-
-.en-lens::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 520px;
-  height: 520px;
-  margin: -260px 0 0 -260px; /* 让元素中心落在宿主左上角，位移量即指针坐标 */
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0;
-  /* 那条 72% 才淡出的长尾就是"柔和"的来源。试过收到 circle 200px + 60% 让各卡可见范围一致，
-     当日被否：不柔和。剩下的差异是几何事实——宿主 overflow: hidden 会裁掉光斑，窄卡裁得多、
-     满宽卡整条尾巴露出来，同一枚透镜在两种卡上可见范围不同。要一致就得牺牲长尾，两头只能取一头。 */
-  background: radial-gradient(
-    circle 260px at 50% 50%,
-    color-mix(in srgb, var(--cold) 13%, transparent),
-    transparent 72%
-  );
-  transform: translate(var(--lx, 0px), var(--ly, 0px));
-  transition: opacity var(--dur);
-}
-
-.en-lens:hover::after {
-  opacity: 1;
-  will-change: transform;
-}
-
-/* 左缘引力标记：垂直生长。
-   子代选择器用 `>` 不用空格——卡自己就是 .en-lens，写成后代的话，
-   卡内再嵌一枚 .en-lens 时父卡 hover 会把所有后代的标记一起点亮（读作一排竖线）。
-   行级标记不归这里，归各页 scoped。 */
-.en-lens > .bar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--cold);
-  transform: scaleY(0);
-  transition: transform var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1);
-  pointer-events: none;
-}
-
-.en-lens:hover > .bar {
-  transform: scaleY(1);
-}
-
-/* 键盘焦点与指针同一套反馈（§4.6）：光带随 focus-visible 生长，复用同一条过渡 */
-.en-lens:focus-visible > .bar {
-  transform: scaleY(1);
-}
-
-/* 按钮高光扫过 */
-.en-btn {
-  position: relative;
-  overflow: hidden;
-}
-
-.en-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 45%;
-  pointer-events: none;
-  background: linear-gradient(
-    100deg,
-    transparent,
-    color-mix(in srgb, var(--white) 45%, transparent),
-    transparent
-  );
-  transform: translateX(-140%);
-  opacity: 0;
-}
-
-.en-btn:hover::before {
-  opacity: 1;
-  animation: en-sheen 0.65s cubic-bezier(0.3, 0.6, 0.3, 1);
-}
-
-/* 键盘焦点与指针同一套反馈（§4.6）：复用 hover 的动画与时长，不新增裸秒数 */
-.en-btn:focus-visible::before {
-  opacity: 1;
-  animation: en-sheen 0.65s cubic-bezier(0.3, 0.6, 0.3, 1);
-}
-
-@keyframes en-sheen {
-  from { transform: translateX(-140%); }
-  to { transform: translateX(360%); }
-}
-
-/* 胶囊填充扫入 */
-.en-chip {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.en-chip::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: color-mix(in srgb, var(--cold) 16%, transparent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--dur) cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.en-chip:hover::before,
-.en-chip.on::before {
-  transform: scaleX(1);
-}
-
-/* 衍射十字芒：把首屏星轨的锥形衍射芒语言搬到 DOM（画布侧的变星装置 2026-10-09 已撤，
-   芒形留在卡片上）。芒臂 ≤2px 且只用冷色（design.md §2 原则 1：冷=交互方向；白热只留给光子核心）。
-   纯装饰：不接指针事件，调用处须带 aria-hidden。 */
-.en-spike {
-  position: absolute;
-  width: 22px;
-  height: 22px;
-  pointer-events: none;
-  background: radial-gradient(circle, var(--cold) 0 1px, transparent 1.6px);
-  opacity: 0;
-  transform: scale(0.35);
-  transition:
-    opacity 0.26s ease,
-    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.en-spike::before,
-.en-spike::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 100%;
-  height: 1.5px;
-  margin: -0.75px 0 0 -50%;
-  background: linear-gradient(90deg, transparent, var(--cold) 50%, transparent);
-}
-
-.en-spike::after {
-  transform: rotate(90deg);
-}
-
-/* 宿主页 hover 即缓绽：只挂在可交互元素上，避免任意容器 hover 误触发。
-   键盘焦点同一套反馈（§4.6）：focus-visible 与 hover 并列，复用同一条过渡 */
-a:hover > .en-spike,
-a:focus-visible > .en-spike,
-button:hover > .en-spike,
-button:focus-visible > .en-spike,
-.en-spike.on {
-  opacity: 1;
-  transform: scale(1) rotate(45deg);
-}
-
-/* ---------- 6c. 阅读底板（与首页章节底卡同一套表面语言） ----------
-   隔离星轨背景 + 提升前景对比。圆角与首页章节底卡同一档（--r-md）；描边是本块自持的
-   --text-0 12% 发丝线，首页章节底卡走 --card-brd，两者只差一档强度。原先的四边羽化
-   mask 已撤：它把 1px 描边从左右各吃掉 120px、上下各 40px，剩下的读起来是一圈被裁切的
-   调试外框，而不是一块底板。
-   填充取 --card-bg（2026-10-13 起与卡面同一枚令牌、同一个开关）：默认档不透底——浅色纯白、
-   深色不透明墨底；设置卡翻到「半透明」才让风景透出板面，见本节末那两条门控规则。 */
+a.en-card:hover, a.en-card:focus-visible { background: var(--card-bg-hover); color: var(--cold); }
+.en-card.en-flush { padding: 0; }
+.en-cards { display: grid; grid-template-columns: 1fr; gap: var(--space-3); list-style: none; margin: 0; padding: 0; }
+.en-shot { display: block; aspect-ratio: 3 / 2; overflow: hidden; }
+.en-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.en-shot.blank { background: repeating-linear-gradient(135deg, transparent 0 9px, var(--line) 9px 10px); }
 html:root .en-glass {
   position: relative;
   z-index: 1;
-  /* 栏宽 = 正文 44 字，按 §1 的 --prose-size 算成绝对长度。
-     不用 ch：ch 随消费元素自身字号漂移，同一枚 --measure 在 16px 的 .head 与 20px 的
-     正文里会算出两个宽度，两栏就错开了。 */
-  --measure: calc(var(--prose-size) * 44);
-  /* 底板贴近屏幕（≤1280px 或 94vw），大屏下占据更多宽度；正文栏居中于 --measure */
-  max-width: min(1280px, 94vw);
-  margin: var(--space-3) auto;
-  padding: var(--space-4) var(--space-3) var(--space-3);
-  border-radius: var(--r-md);
-  border: 1px solid color-mix(in srgb, var(--text-0) 12%, transparent);
+  --measure: calc(var(--prose-size) * 36);
+  max-width: 920px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3);
+  border: 0;
+  border-radius: 0;
   background: var(--card-bg);
-  /* 抬升阴影走 --shadow：浅色主题下若拿 --ink-2 当阴影，晕出的是一圈浅淡光斑而非阴影 */
-  box-shadow: 0 22px 60px -34px var(--shadow, rgba(0, 0, 0, 0.6));
-  animation: en-glass-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both; /* 300–500ms 从无到有 */
+  box-shadow: none;
 }
+/* ---------- 8. 路由转场：坠入 0.56s / 退出 0.38s，顶部锚定 ---------- */
+.fall-enter-active { transform-origin: 50% 0; animation: fall-in 0.56s ease-out; }
+.fall-leave-active { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; transform-origin: 50% 0; animation: fall-out 0.38s ease-in; }
+@keyframes fall-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes fall-out { from { opacity: 1; } to { opacity: 0; } }
+.home.fall-enter-active { animation: home-in 0.5s ease; }
+.home.fall-leave-active { animation: home-out 0.45s ease; }
+@keyframes home-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes home-out { from { opacity: 1; } to { opacity: 0; } }
 
-/* 糊面只在半透明那一档建：不透底时板后的一切已被卡面挡死，留着 backdrop-filter 不等于
-   "更玻璃"，而是星轨每动一帧都要重算一次背后模糊（manual.md §3.4 那条禁令的正身）。
-   这一条 (0,3,1) 高于上面那条 (0,2,1)，属性由 lib/surface.js 与 index.html 首帧内联写上。 */
-html:root[data-card-surface='glass'] .en-glass {
-  -webkit-backdrop-filter: blur(22px) saturate(1.35);
-  backdrop-filter: blur(22px) saturate(1.35);
-}
-
-/* 无 backdrop-filter 的旧浏览器：半透明档抬高底板不透明度（78%），仍能隔离背景与保证对比。
-   选择器带上档位门控——默认档已经是不透底，兜底没有它可兜。 */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  html:root[data-card-surface='glass'] .en-glass {
-    background: var(--panel-frost-bg);
-  }
-}
-
-@keyframes en-glass-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (max-width: 720px) {
-  html:root .en-glass {
-    max-width: 100%;
-    padding: var(--space-3) var(--space-2);
-  }
-}
-
-/* ---------- 6d. 卡片基元（全站唯一的卡片表面） ----------
-   从 BlogView 的 .card 提上来：动态 / 项目 / 关于 / 文章列表共用这一组，
-   页面里只留各自的内部排版，不再各写一套边、角、底、hover。
-   （首页章节区的 .pane / .pick 是另一套组合，不走 .en-card；底卡取 --card-bg，
-    .pick 只加一圈 --card-brd 外框、底透出章节面。）
-   配方是 `class="en-card en-lens"` + 一个 `<span class="bar">` 子元素（光带属 .en-lens，见 §6b）。
-   带封面的那张再加 `en-flush`（收掉卡面内边距，让图贴边，内边距交给卡内的信息体）。
-
-   **本节刻意不带 `html:root` 前缀**（与 .en-shell / .en-lens / .en-cards 同一档）。
-   加上它就是 (0,2,1)，而各页 scoped 的 `.head[data-v-x]` 只有 (0,2,0)——页面想扳回基元的
-   flex-direction / padding / gap / min-height 会**静默失效**：不报错、不红，只是那一行白写。
-   实测曾同时压着这样的死规则（首页精选的封面格、动态卡、文章卡）。
-   这批基元只服务站内页面，加锚点反而抢掉页面的形态权——所以 §6d 的类不带 `html:root` 前缀。 */
-.en-card {
-  position: relative;
-  z-index: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-height: 210px;
-  padding: var(--card-pad-lg) var(--card-pad-lg) var(--card-pad);
-  border: 1px solid var(--card-brd);
-  border-radius: var(--r-md);
-  background: var(--card-bg);
-  overflow: hidden;
-  text-decoration: none;
-  color: inherit;
-  transition:
-    border-color var(--dur-fast),
-    background var(--dur-fast);
-}
-
-/* 卡面 hover 不分角色：试过只让 a / button 亮（21 张 <div> 卡因此静默），
-   整站读下来发白、单薄，作者当日改回。能点与否改由另外两条通道说：
-   cursor（default / pointer）与 .en-lens——透镜只挂在真能点的卡上。 */
-.en-card:hover,
-.en-card:focus-visible {
-  border-color: var(--card-brd-hover);
-  background: var(--card-bg-hover);
-}
-
-/* 封面贴边的卡：图占第一格、自己顶到卡边，留白由卡内的信息体给 */
-.en-card.en-flush {
-  padding: 0;
-}
-
-/* 卡片栅格：宽屏两列，窄屏单列。列数只在这里定，页面不再各写一遍 */
-.en-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-@media (max-width: 880px) {
-  .en-cards {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* 封面格：卡片带照片时的第一格，3:2 定比 + 居中裁切。
-   没配图时给一格等高的斜纹空版——卡片高度不齐比"没有图"更难看。
-   首页精选与文章列表共用这一份（原先两处各写一套，改比例要改两个文件）。 */
-.en-shot {
-  display: block;
-  aspect-ratio: 3 / 2;
-  overflow: hidden;
-}
-
-.en-shot img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.en-shot.blank {
-  background: repeating-linear-gradient(
-    135deg,
-    transparent 0 9px,
-    color-mix(in srgb, var(--line) 60%, transparent) 9px 10px
-  );
-}
-
-/* ---------- 7. 晕影与深度 ---------- */
-.en-vignette {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 120% 92% at 50% 50%,
-    transparent 42%,
-    color-mix(in srgb, var(--ink-0) 94%, transparent) 100%
-  );
-  opacity: calc(var(--shift, 0) * 0.55);
-}
-
-/* ---------- 8. fall 转场：坍缩与重生 ---------- */
-/* 说明：关键帧里的 filter: blur()/sepia() 是对整页子树生效的，每一帧都要重新栅格化，
-   且离开方与进入方并行叠在一起时更甚——这是本站最贵的一处绘制。曾尝试换成
-   "只动 opacity/transform + 独立红移覆盖层"，但叠影模糊正是"坍缩"的手感来源，
-   故按设计取舍保留原样。若日后要回收这部分开销，改法与代价见 docs/design.md §9 第 12 条。
-   2026-10-29 作者评"首页切出时过于生硬"，三处调整：
-   ① `transform-origin` 从默认的中心改成顶边。首页整页桌面约 2340px、手机约 3750px，
-      `scale(0.88)` 会把可见内容整体下坠 6% 页高（桌面约 140px、手机约 225px），再叠 260ms
-      的离开时长，就是那一下"猛抽"；锚在顶边只缩不放。
-   ② 几何跳幅收小：进入 0.88 → 0.94、离开 0.9 → 0.965，模糊 15/12 → 10/8px。
-   ③ 色偏压到近乎看不见：sepia 0.6 → 0.22、saturate 2.4 → 1.35、hue -18° → -8°；
-      时长 0.44/0.26 → 0.56/0.38s，两页重叠从 260ms 拉到 380ms，交接更像交叉淡化。 */
-.fall-enter-active {
-  transform-origin: 50% 0;
-  animation: fall-in 0.56s cubic-bezier(0.22, 0.61, 0.24, 1);
-}
-
-.fall-leave-active {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  pointer-events: none;
-  transform-origin: 50% 0;
-  animation: fall-out 0.38s cubic-bezier(0.4, 0.05, 0.7, 0.25);
-}
-
-@keyframes fall-in {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-    filter: blur(10px) sepia(0.22) saturate(1.35) hue-rotate(-8deg);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-
-@keyframes fall-out {
-  from {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.965);
-    filter: blur(8px) sepia(0.22) saturate(1.35) hue-rotate(-8deg);
-  }
-}
-
-/* 首页专属（2026-11-08 作者判「坍缩感太重，自然平和一点」）：出现与消失只留 opacity，
-   scale / 模糊 / 色偏全收掉，换成一进一出的交叉淡化，曲线收缓、重叠比全站 fall 再长 70ms。
-   转场类挂在组件根上，HomeView 的根类是 .home，两条复合选择器直接命中，零 JS，其余页面不动。
-   顺带省掉整页 blur 的每帧重栅格化——首页是最高的页，原先那是本站最贵的一处绘制。 */
-.home.fall-enter-active {
-  animation: home-in 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.home.fall-leave-active {
-  animation: home-out 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes home-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes home-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-/* ---------- 9. 正文排版（命中 v-html，放全局） ---------- */
+/* ---------- 9. 正文：衬线阅读、代码块、引用、图与表（命中 v-html，放全局） ---------- */
 html:root .en-prose {
   max-width: var(--measure);
   margin: var(--space-3) auto 0;
@@ -1333,342 +312,60 @@ html:root .en-prose {
   font-weight: var(--fw-normal);
   line-height: var(--lh-relaxed);
   color: var(--text-0);
-  /* 中西文混排自动间距（§4.7）：汉字与西文/数字之间由浏览器补 1/4 em，
-     不靠内容里手打空格。Chrome 140+ / Safari 18.4+；旧浏览器忽略，保持现状 */
   text-autospace: normal;
-  /* 行首/行尾标点悬挂（§4.7）：引号、句号挂到栏外，汉字网格对齐；
-     目前仅 Safari 实现，其余浏览器忽略 */
   hanging-punctuation: first last;
-  /* 长 URL / 代码串兜底折行（§4.7）：只在无断行机会时生效，不改中文正常断行 */
   overflow-wrap: break-word;
 }
-
-html:root .en-prose h2,
-html:root .en-prose h3,
-html:root .en-prose h4,
-html:root .en-prose h5,
-html:root .en-prose h6 {
+html:root .en-prose h2, html:root .en-prose h3, html:root .en-prose h4, html:root .en-prose h5, html:root .en-prose h6 {
   font-family: var(--font-display);
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-  /* 折行均衡（§4.7）：多行小标题不再末行孤悬一两个字 */
+  line-height: var(--lh-tight);
   text-wrap: balance;
-  /* 目录与文中锚点跳进来的落点：顶栏是 fixed（z-60），不留出 --page-top 会被压在栏下。
-     文章页的目录已改到右侧竖栏（PostView 的 .toc），不再压住正文顶沿，所以这里不加额外让位。 */
   scroll-margin-top: calc(var(--page-top) - 24px);
 }
-
-html:root .en-prose h2 {
-  position: relative;
-  font-size: var(--fs-2xl);
-  font-weight: var(--fw-bold);
-  margin: var(--space-4) 0 var(--space-2);
-  padding-left: var(--space-2);
-}
-
-html:root .en-prose h2::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.3em;
-  bottom: 0.3em;
-  width: 2px;
-  background: var(--cold);
-}
-
-html:root .en-prose h3 {
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-bold);
-  margin: var(--space-3) 0 var(--space-2);
-}
-
-html:root .en-prose h4 {
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-bold);
-  margin: var(--space-3) 0 var(--space-1);
-}
-
-html:root .en-prose h5 {
-  font-size: var(--fs-md);
-  font-weight: var(--fw-bold);
-  margin: var(--space-3) 0 var(--space-1);
-}
-
-html:root .en-prose h6 {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  margin: var(--space-2) 0 var(--space-0);
-}
-
-html:root .en-prose p {
-  margin: var(--space-2) 0;
-  /* 断行美化（§4.7）：只调末行孤字与短尾，不动其余行 */
-  text-wrap: pretty;
-}
-
-html:root .en-prose a {
-  color: var(--cold);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--cold) 40%, transparent);
-  text-underline-offset: 3px;
-  transition: text-decoration-color var(--dur-fast);
-}
-
-html:root .en-prose a:hover {
-  text-decoration-color: currentColor;
-}
-
-html:root .en-prose code {
-  font-family: var(--font-mono);
-  font-size: 0.88em;
-  background: var(--ink-1);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 2px 6px;
-}
-
-/* 代码块：壳 + 工具条 + 代码体。壳由 PostView 在正文渲染完之后套上（decorateProse），
-   语言名取自 markdown.js 早就写好的 data-lang，复制钮在右。
-   为什么样式在这儿而不在 PostView scoped：正文是 v-html，scoped 的属性选择器挂不到
-   注入出来的节点上——这一节的存在理由就是"命中 v-html，放全局"。 */
-html:root .en-prose .code-wrap {
-  margin: var(--space-2) 0;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--ink-1);
-  /* 冷色竖条从 pre 挪到壳上：原先只贴代码体，现在整块（含工具条）是一根，
-     与 h2 那根左竖条同一套语言 */
-  border-left: 2px solid var(--cold);
-  overflow: hidden;
-}
-
-html:root .en-prose .code-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1);
-  padding: var(--space-0) var(--space-1) var(--space-0) var(--space-2);
-  border-bottom: 1px solid var(--line);
-}
-
-html:root .en-prose .code-lang {
-  font-size: var(--fs-3xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-1);
-}
-
-html:root .en-prose .code-copy {
-  margin-left: auto; /* 没有语言名时（未标语言的围栏）钮仍靠右 */
-  border: 0;
-  border-radius: var(--r-sm);
-  background: none;
-  padding: 4px 8px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-3xs);
-  color: var(--text-1);
-  cursor: pointer;
-  transition:
-    color var(--dur-fast),
-    background var(--dur-fast);
-}
-
-html:root .en-prose .code-copy:hover {
-  color: var(--cold);
-  background: color-mix(in srgb, var(--cold) 12%, transparent);
-}
-
-/* 成功 / 失败借 §5b 那套全站唯一的反馈色：中性 → 冷（成了）/ 热（没成） */
-html:root .en-prose .code-copy[data-state='ok'] {
-  color: var(--cold);
-}
-
-html:root .en-prose .code-copy[data-state='err'] {
-  color: var(--hot);
-}
-
-/* 代码体自己不再画边框与圆角：那两样归壳。左侧内边距留 20px 与原样一致 */
-html:root .en-prose pre {
-  position: relative;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  margin: 0;
-  padding: var(--space-2);
-  overflow: auto;
-}
-
-html:root .en-prose pre code {
-  display: block;
-  background: none;
-  border: 0;
-  padding: 0;
-  font-size: var(--fs-xs);
-  line-height: var(--lh-normal);
-}
-
-/* 代码高亮（lib/highlight.js 产出的 tok-*）：蓝灰单色系，全部从现有令牌取色——
-   代码块底是 --ink-1，各档对它的实测比值（check_contrast 同款数学，2026-11-07 算）：
-   kw/num 取 --cold，深 11.23:1 / 浅 5.65:1；str/com 取 --text-1，深 5.98:1 / 浅 5.38:1；
-   key/fn 取两者 55% 混（混色亮度落在两端之间，两端过线它必过线，实测深 8.57 / 浅 5.78）。
-   代码块底对三档的审计在 check_contrast.mjs 的「代码块」一节。 */
-html:root .en-prose .tok-kw,
-html:root .en-prose .tok-num {
-  color: var(--cold);
-}
-
-html:root .en-prose .tok-key,
-html:root .en-prose .tok-fn {
-  color: color-mix(in srgb, var(--cold) 55%, var(--text-1));
-}
-
-html:root .en-prose .tok-str,
-html:root .en-prose .tok-com {
-  color: var(--text-1);
-}
-
-html:root .en-prose .tok-com {
-  font-style: italic;
-}
-
-html:root .en-prose blockquote {
-  margin: var(--space-2) 0;
-  padding: var(--space-1) var(--space-2);
-  border-left: 2px solid var(--cold);
-  /* 一层极淡的冷色底，把引用从正文里"抬"出来一点：原先只有左竖线，长引用与正文
-     糊在一起，读到一半分不清哪句是别人的话。8% 兑透明——两套主题下都只是轻微着色，
-     字仍用 --text-1，对比度不因这层底而掉档（底色越接近 --ink-0，比值越接近原值）。 */
-  background: color-mix(in srgb, var(--cold) 8%, transparent);
-  border-radius: 0 var(--r-sm) var(--r-sm) 0;
-  color: var(--text-1);
-  /* 本站引用均为中文（§4.7）：宋体栈没有真斜体，italic 会被浏览器合成倾斜，
-     汉字笔画发糊。引用感交给冷色竖线与次文字色，字身保持直立 */
-  font-style: normal;
-}
-
-html:root .en-prose img {
-  display: block; /* 行内图会在下沿留一条基线缝，压不满圆角时看得更清楚 */
-  width: 100%;
-  border: 1px solid var(--line);
-  /* 与卡面、封面格同一档圆角：列表页的封面与文章里的那张是同一张照片，
-     一边圆一边方，翻页时会读出"换了个东西" */
-  border-radius: var(--r-md);
-  cursor: zoom-in;
-}
-
-html:root .en-prose ul,
-html:root .en-prose ol {
-  padding-left: 1.4em;
-  margin: var(--space-2) 0;
-}
-
-html:root .en-prose li::marker {
-  color: var(--cold);
-}
-
-/* 分隔线：中间一颗星核。原先是一条通栏细线，与目录带、文末那两条上下边框长得一样，
-   读者分不出"这是段落间的停顿"还是"这是版面的框"。改成两端渐隐 + 中心一点冷色，
-   正是本站的星轨语汇（§6b 的衍射芒同源），而不是又一种新的装饰。
-   height 保持 1px、border 保持 0：这条线仍然是线，星核由 ::after 绝对定位画。 */
-html:root .en-prose hr {
-  position: relative;
-  height: 1px;
-  border: 0;
-  margin: var(--space-3) 0;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--line) 22%,
-    var(--line) 78%,
-    transparent
-  );
-}
-
-html:root .en-prose hr::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 4px;
-  height: 4px;
-  margin: -2px 0 0 -2px;
-  border-radius: var(--r-pill);
-  background: var(--cold);
-}
-
-html:root .en-prose table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: var(--space-2) 0;
-  font-size: var(--fs-md);
-}
-
-html:root .en-prose th,
-html:root .en-prose td {
-  border: 1px solid var(--line);
-  padding: var(--space-1) var(--space-2);
-  text-align: left;
-}
-
-html:root .en-prose th {
-  background: var(--ink-1);
-  font-weight: var(--fw-bold);
-  /* 表头压一行小字距，与全站 eyebrow 同一套"这是标签不是正文"的读法 */
-  letter-spacing: 0.02em;
-}
-
-/* 斑马纹：宽表横着读容易串行，隔行兑一点 --ink-1 就有了轨道。
-   40% 兑 --ink-0 而不是直接铺 --ink-1：那样与表头同色，表头就不再是表头了。
-   只染 tbody 的偶数行——thead 里的 tr 不参与，表头保持整块实底。 */
-html:root .en-prose tbody tr:nth-child(even) {
-  background: color-mix(in srgb, var(--ink-1) 40%, var(--ink-0));
-}
-
-/* 窄屏表格横向滚动：三列表格在 320px 上宽 331px，最后一列会顶出视口；html 的
-   overflow-x: clip 让那 44px 连滚都滚不到。display:block 不改变行/列布局（实测
-   th/td 的 top/left/width 逐项不变），只是把滚动交给表格自己。 */
+html:root .en-prose h2 { position: relative; font-size: var(--fs-2xl); font-weight: var(--fw-medium); margin: var(--space-4) 0 var(--space-2); }
+html:root .en-prose h2::before { content: ''; position: absolute; left: -16px; top: 0.5em; width: 5px; height: 5px; border-radius: 50%; background: var(--cold); }
+html:root .en-prose h3 { font-size: var(--fs-xl); margin: var(--space-3) 0 var(--space-2); }
+html:root .en-prose h4 { font-size: var(--fs-lg); margin: var(--space-3) 0 var(--space-1); }
+html:root .en-prose h5 { font-size: var(--fs-md); margin: var(--space-3) 0 var(--space-1); }
+html:root .en-prose h6 { font-size: var(--fs-sm); margin: var(--space-2) 0 var(--space-0); }
+html:root .en-prose p { margin: var(--space-2) 0; text-wrap: pretty; }
+html:root .en-prose a { color: var(--cold); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+html:root .en-prose a:hover { text-decoration-color: currentColor; }
+html:root .en-prose code { font-family: var(--font-mono); font-size: 0.88em; background: var(--ink-1); border: 0; border-radius: 0; padding: 2px 6px; }
+html:root .en-prose .code-wrap { margin: var(--space-3) 0; border: 0; border-radius: 0; background: var(--ink-1); overflow: hidden; }
+html:root .en-prose .code-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); padding: var(--space-0) var(--space-2); }
+html:root .en-prose .code-lang { font-size: var(--fs-3xs); color: var(--text-1); }
+html:root .en-prose .code-copy { margin-left: auto; border: 0; background: none; padding: 8px; font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--text-1); }
+html:root .en-prose .code-copy:hover, html:root .en-prose .code-copy[data-state='ok'] { color: var(--cold); }
+html:root .en-prose .code-copy[data-state='err'] { color: var(--hot); }
+html:root .en-prose pre { background: none; border: 0; margin: 0; padding: var(--space-2); overflow: auto; }
+html:root .en-prose pre code { display: block; background: none; border: 0; padding: 0; font-size: var(--fs-xs); line-height: var(--lh-normal); }
+html:root .en-prose .tok-kw, html:root .en-prose .tok-num { color: var(--cold); }
+html:root .en-prose .tok-key, html:root .en-prose .tok-fn { color: color-mix(in srgb, var(--cold) 55%, var(--text-1)); }
+html:root .en-prose .tok-str, html:root .en-prose .tok-com { color: var(--text-1); }
+html:root .en-prose .tok-com { font-style: italic; }
+html:root .en-prose blockquote { margin: var(--space-3) 0; padding: var(--space-1) var(--space-2); border-left: 1px solid var(--cold); background: color-mix(in srgb, var(--ink-1) 50%, transparent); color: var(--text-1); font-style: normal; }
+html:root .en-prose img { display: block; width: 100%; border: 0; border-radius: 0; cursor: zoom-in; }
+html:root .en-prose ul, html:root .en-prose ol { padding-left: 1.4em; margin: var(--space-2) 0; }
+html:root .en-prose li::marker { color: var(--cold); }
+html:root .en-prose hr { position: relative; height: 5px; border: 0; margin: var(--space-4) 0; background: radial-gradient(circle, var(--cold) 2px, transparent 2.5px) center / 14px 5px repeat-x; width: 42px; margin-inline: auto; }
+html:root .en-prose table { width: 100%; border-collapse: collapse; margin: var(--space-3) 0; font-size: var(--fs-md); }
+html:root .en-prose th, html:root .en-prose td { border-bottom: 1px solid var(--line); padding: var(--space-1) var(--space-2); text-align: left; }
+html:root .en-prose th { background: var(--ink-1); font-weight: var(--fw-medium); }
+html:root .en-prose tbody tr:nth-child(even) { background: color-mix(in srgb, var(--ink-1) 40%, transparent); }
+/* ---------- 10. 窄屏适配 ---------- */
 @media (max-width: 720px) {
-  html:root .en-prose table {
-    display: block;
-    max-width: 100%;
-    overflow-x: auto;
-  }
+  html:root { --page-top: 124px; }
+  .en-shell { padding-inline: var(--space-2); }
+  .en-head { margin-bottom: var(--space-3); }
+  .en-card { padding: var(--space-3) var(--space-2); }
+  html:root .en-glass { max-width: 100%; padding: var(--space-3) var(--space-2); }
+  html:root .en-prose table { display: block; max-width: 100%; overflow-x: auto; }
+  input, textarea, select, .en-field { font-size: 16px; }
 }
-
-/* ---------- 11. 减弱动效 ---------- */
+/* ---------- 11. 减弱动效总闸 ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .fall-enter-active,
-  .fall-leave-active,
-  .home.fall-enter-active,
-  .home.fall-leave-active {
-    animation: none;
-  }
-
-  html:root .en-btn:hover {
-    transform: none;
-  }
-
-  .en-btn:hover::before {
-    animation: none;
-    opacity: 0;
-  }
-
-  html:root .en-vignette {
-    opacity: 0;
-  }
-
-  /* 阅读底板的淡入上浮随 §6c 一起搬到这里 */
-  html:root .en-glass {
-    animation: none;
-  }
-
-  /* 衍射芒的绽开靠 transform：减弱动效下两态都钉成 none，只留淡入淡出 */
-  .en-spike,
-  a:hover > .en-spike,
-  a:focus-visible > .en-spike,
-  button:hover > .en-spike,
-  button:focus-visible > .en-spike,
-  .en-spike.on {
-    transform: none;
-  }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .fall-enter-active, .fall-leave-active, .home.fall-enter-active, .home.fall-leave-active { animation: none; }
 }

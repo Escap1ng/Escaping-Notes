@@ -260,7 +260,7 @@ onUnmounted(() => {
           <defs>
             <linearGradient :id="gradId" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stop-color="var(--cold)" />
-              <stop offset="1" stop-color="var(--wave-ink-top)" />
+              <stop offset="1" stop-color="var(--cold)" />
             </linearGradient>
           </defs>
           <!-- 刻度环：24 道细齿，像相机的曝光刻度 -->
@@ -438,8 +438,8 @@ onUnmounted(() => {
    所以这张卡跟着视口走，不受 fall 转场的包含块影响 */
 .card {
   position: absolute;
-  top: calc(100% + 2px);
-  right: var(--space-3);
+  top: calc(100% + 8px);
+  right: var(--space-4);
   z-index: 70;
   display: flex;
   flex-direction: column;
@@ -452,13 +452,9 @@ onUnmounted(() => {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-3);
-  border: 1px solid var(--card-brd);
-  border-radius: var(--r-md);
-  /* 卡面自己一层极淡的冷色氛围，让"控制台"读成一块仪器面板而不是一张白纸 */
-  background:
-    radial-gradient(120% 80% at 82% -10%, color-mix(in srgb, var(--cold) 9%, transparent), transparent 62%),
-    var(--ink-0);
-  box-shadow: 0 22px 60px -34px var(--shadow, rgba(0, 0, 0, 0.6));
+  border: 0;
+  border-radius: 0;
+  background: var(--panel-bg);
 }
 
 .card.err {
@@ -523,8 +519,8 @@ onUnmounted(() => {
 .close {
   display: inline-grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   flex: none;
   padding: 0;
   border: 1px solid transparent;
@@ -751,8 +747,8 @@ onUnmounted(() => {
   height: 44px;
   min-height: 44px;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 50%;
+  border: 0;
+  border-radius: 0;
   background: none;
   color: var(--text-1);
   cursor: pointer;
@@ -790,16 +786,11 @@ onUnmounted(() => {
   height: 56px;
   min-height: 56px;
   border-color: transparent;
-  background: var(--cold);
+  background: var(--text-0);
   color: var(--ink-0);
-  box-shadow: 0 8px 24px -12px var(--cold);
 }
 
-.play:hover {
-  color: var(--ink-0);
-  border-color: transparent;
-  box-shadow: 0 0 0 1px var(--cold), 0 10px 30px -10px var(--cold);
-}
+.play:hover { background: var(--cold); color: var(--ink-0); }
 
 .play:active {
   color: var(--ink-0);
@@ -1075,6 +1066,7 @@ onUnmounted(() => {
   color: var(--hot);
 }
 
+@media (max-width: 1280px) { .card { right: var(--space-3); } }
 @media (max-width: 720px) {
   .card {
     right: var(--space-2);

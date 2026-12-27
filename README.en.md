@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/title-dark.jpg">
-    <img src="docs/assets/readme/title-light.jpg" alt="Escaping Notes: a snow peak at dusk, with the site wordmark set in the lower left" width="100%">
+    <img src="docs/assets/readme/title-light.jpg" alt="Escaping Notes: a dot-matrix wordmark and the motto Altiora petamus on an ice-blue fluid paper" width="100%">
   </picture>
 </p>
 
@@ -20,100 +20,69 @@ A personal blog about technology, design and everyday life.
 <a href="#license"><img src="https://img.shields.io/badge/license-Apache--2.0%20%2B%20CC%20BY--NC--SA-1d4ed8?style=flat-square" alt="License"></a>
 </p>
 
-<sub>The title card uses the same landscape as the site's home screen (`public/plates/plate-hero.jpg` / `-deep.jpg`), typeset with the site's masthead. The star trails are drawn live in the browser and are not baked into the image. Rebuild both versions with `npm run title:build`.</sub>
+<sub>The title card takes the site's own static fluid frames (`public/fluid-light.webp` / `fluid-deep.webp`) and draws the paper sheet, dot-matrix wordmark and motto with the home-screen layout. On the site the fluid and the dots are drawn live in the browser; the card is one frame of that. Rebuild both versions with `npm run title:build`.</sub>
 
 ---
 
-## Home star trails
+## Home: fluid paper and a dot-matrix masthead
 
-The home screen is a star-trail long exposure that speeds up as you scroll. Trails are drawn only on the landing screen; the layer pixels and the site clock are singletons in `src/lib/sky.js`, so changing routes never re-lays the layer and returning home continues the previous exposure. Three parameters:
+The home screen is an ice-blue fluid sheet with a centred paper panel: the dot-matrix wordmark `ESCAPING NOTES` and an italic motto, with a "scroll down" cue in the lower right. Every page shares the same fluid layer; secondary pages sit their paper panels directly on top of it.
 
-- **Scroll**: within the landing screen, the further down you go the longer the exposure window and the faster the sky turns (1 → 3.2×), saturating past 1.1 viewport heights
-- **Pointer**: trails within a 180px cursor radius locally accelerate and curl, fastest at the centre (up to 2.8×); entering and leaving that zone ride a roughly one-second inertia envelope
-- **Meteors**: one falls every 6–9s, lives 900ms, at most nine in frame; while the player runs the gap is squeezed to 40% of its range and relaxes back on its own
+**The fluid layer** (`src/components/FluidVeil.vue` + `src/lib/fluid.js`) is a fixed WebGL1 canvas. Its fragment shader drives a main ribbon with 3-octave fbm and domain warping, then layers a tide and a bloom colour band over it, strongest at the bottom of the page and fading upward. Each theme supplies four colours (`--fluid-base / --fluid-vein / --fluid-tide / --fluid-bloom`):
 
-Trails are occluded along the ridge (`destination-in`): about 60% brightness kept near the ridge line, 26px feather. Flow curves, mask profiles and meteor parameters are recorded in [docs/design.md](docs/design.md) §3.
+- Canvas resolution is capped at `DPR ≤ 1.25`, frames are at least 40ms apart (about 25fps), rendering pauses in hidden tabs and resumes on return, and WebGL context loss/restore re-attaches in pairs
+- Switching themes interpolates the four colours over roughly 280ms; under `prefers-reduced-motion` only one frame is drawn
+- Without WebGL, or before the first frame, it falls back to `public/fluid-light.webp` / `fluid-deep.webp` (about 11.6KB / 9.2KB). Both are exported from the same shader rendered for one frame in a browser, not painted approximations
 
-## How the ring is drawn
+**The dot-matrix masthead** (`src/components/DotMasthead.vue` + `src/lib/masthead.js`) first typesets the title offscreen in system `Trebuchet MS` 700 (0.055em tracking, vertically centred on the capitals' actual bounding box), then samples it on a grid: a cell becomes a dot when its coverage is ≥ 0.16, and coverage drives both dot radius and opacity. The sampling step follows the panel width as `width / 250` (`width / 100` on the two-line phone layout), so narrow screens do not smear together:
 
-This section records three rounds of rework, each backed by measurements.
+- One line on desktop; on phones it breaks at the space into `ESCAPING` / `NOTES`. The 404 page reuses the component for "404"
+- A very slow brightness breath (about a 9-minute period, ±2% amplitude) at an 80ms frame interval; reduced motion and hidden tabs settle on a single frame
+- The text remains in the page as `sr-only`, so screen readers and search read the full site name
 
-<img src="docs/assets/readme/ring-rework-light.svg#gh-light-mode-only" alt="The ring rework, schematic: before, bright stars clustered in one 45-degree sector and radius tracked angle into a spiral; after, bright stars spread round the circle as concentric rings" width="920">
-<img src="docs/assets/readme/ring-rework.svg#gh-dark-mode-only" alt="The ring rework, schematic: before, bright stars clustered in one 45-degree sector and radius tracked angle into a spiral; after, bright stars spread round the circle as concentric rings" width="920">
+Below the hero, the home paper panel is laid out by section: a live "now" clock, then featured posts (first 3), recent updates (first 5, merging hand-written entries and automatic post entries), recent collections (top 3 by latest post) and recent projects (first 3). **One paper card per section, with rows inside** — individual entries are not carded again; the column is 720px wide. The earlier landscape photos, long-exposure star trails and hero preload chain have been retired; the first paint no longer waits on an image LCP.
 
-**Magnitude and angle came from the same sequence.** The tier used to be `(i·0.381966…) mod 1`, and `0.381966… = 1 − 0.618034…` is exactly the complement of the angle sequence — the two sum to 1, so magnitude was fully determined by angle. At 220 stars the 12 bright ones had a circular concentration of R=0.996, all inside a single 45° sector: one side of the sky full of thick bright arcs, the other left with thin faint ones. Tiers now come from a per-count quota (bright 24% / mid 60% / dim 16%), and bright and mid start angles are spread evenly around the circle.
-
-**Radius grew with angle.** Even spacing was not enough: the slot index also drove the radius, giving a measured correlation of 0.998 — bright stars ran from `(r=0.075, θ=10°)` to `(r=0.955, θ=345°)`, an Archimedean spiral. Angle slots now pass through a step permutation coprime with the tier count; correlation drops to 0.205 while the slot set is unchanged, so angular evenness is not lost.
-
-**Arcs of differing length.** In a real long exposure every star sweeps the same angle over the same interval; short arcs of differing length get connected into spiral arms by the eye. All stars now share one exposure window (`EXPOSURE_DEG = 64`) with only ±5% arc-length jitter; hierarchy is carried by magnitude instead: line width, brightness, star points.
-
-Two more floors: no stroke thinner than `LW_MIN = 1.25` CSS px — sub-pixel strokes sample into broken grey dots on a 1× screen, so the dim tier recedes by colour instead; and star points are painted on the current-frame layer, never accumulated (accumulating turns them back into arcs), so each trail carries a point-like star at its head.
-
-Current counts: 76 light / 53 dark (40 / 28 on narrow screens). The layer is allocated per viewport, capped at `MAXPX = 6e6` with a `MIN_DPR = 1.25` floor — every frame costs one full-screen `destination-out` plus one `drawImage`, so pixel count is the fixed overhead.
+**The header** pairs a 10-dot ring with a serif site name and a mono author line on the left; six nav links are absolutely centred, with search, theme, player and settings icon buttons on the right. At ≤1280px the nav collapses into a full-screen drawer; at ≤720px the drawer tightens its row spacing so all menu items, quick actions and the footer fit a 390×844 screen without scrolling.
 
 ## Interface
 
 **Visual**
 
-- The landing screen carries only the English masthead: one line at 8.8vw on desktop (about 81% of the viewport), two lines at 15vw on phones; below the fold, cards by section
-- Each theme has its own landing photo and star layer, sharing a single ridge polyline; switching themes fades the old image out and fades the new one in, slice by slice, instead of clearing the screen
-- Light by default; the first frame deliberately ignores `prefers-color-scheme` — the landing photo is bright, and following the system into dark would lay a bright image on a black ground
-- The whole interface is built from one token set: 6 spacing steps, 11 type sizes, 4 line heights, 3 weights, 3 radii; components never hard-code a size or a duration — change the scale and the site follows
-- Two self-hosted families: the body serif (Noto Serif SC) is split by `unicode-range` and fetched on demand; the masthead Didone is cut from Playfair Display, one file holding only capitals and spaces
+- Square corners, no borders, no shadows: paper is layered by translucent fill (55% white in light, 50% ink blue in dark; each steps up on hover), letting the fluid show through. The settings card's "card colour" switch flips the whole site to solid fills (pure white in light, `#152b44` in dark), covering cards, the reading panel, chips and fields at once
+- Two themes: light is ice-blue paper `#edf4fd` with deep ink-blue text `#19344f`; dark is ink-blue night `#0e2035` with ice-blue text `#dceafb`. Light is the default and the first frame deliberately ignores `prefers-color-scheme`
+- System font stacks throughout: a Songti/serif stack for prose and headings, a sans stack for UI, a mono stack for dates and readouts. No web fonts load at runtime, so the first frame never waits on a font
+- One token set: 6 spacing steps, 11 type sizes, 4 line heights, 3 weights; radii are only `0` and pill; blue `--cold` carries interaction, red `--hot` reports state
+- Pointer feedback is colour plus a fading 5px dot, all at 0.24s; paper neither lifts, gains a shadow nor changes its edge
 - Chinese prose enables CJK/Latin autospacing and hanging punctuation; headings wrap with `text-wrap: balance`, paragraphs with `pretty`; older browsers ignore these and keep the previous behaviour
 
 **Interaction**
 
-- Plate blur and card surface are runtime parameters: a 0–12px slider and a two-way radio (opaque / translucent) in the settings card, both remembered in `localStorage`
-- Focus traps in the header drawer, search card, player card, settings card and image viewer; focus returns to the trigger on close. `Esc`, or clicking outside the reading panel, returns to the list; a bare `/` or `Ctrl/⌘+K` opens search from any page
-- Keyboard focus shares the pointer's feedback: the card edge highlight, diffraction spike and button sheen each have a `:focus-visible` rule beside their hover twin, reusing the same transition
+- Search is a command palette: open it from the header button, a bare `/`, or `Ctrl/⌘+K` on any page; matches highlight the query, ↑↓ selects, Enter opens, and Enter with no selection hands the query to `/blog?q=`; an empty query shows recent-search chips
 - The player is a console: a ring platter that turns only while playing, a ring progress you can drag, click or drive from the keyboard (arrows ±5s, Shift ±15s), a wave derived from the file name, and a real mute toggle that remembers; Space toggles playback without stealing it from native controls, system media keys are wired, and an unreachable audio file says so instead of spinning forever
-- The narrow-screen menu is a full-screen drawer: three lines morph into a cross, every destination carries a one-line description, the current page gets a left rule and a dot on top of the cold highlight, and a labelled quick-action row sits below; it closes on any route change (including back/forward), and quick actions stagger the two overlays' scroll locks
-- Lists have skeletons; "nothing here yet" and "no match for this filter" are separate strings; tag and keyword filters live in the URL query, so they are shareable and survive a reload
+- Article lists (`/blog` and collection detail) are whole-page article cards: date, title, summary, word count and arrow, with no inner scroll container, scroll snap or depth blur; tag and keyword filters live in the URL query, so they are shareable and survive a reload
+- The article page sits on a reading paper panel: on wide screens the table of contents is a rail to the right of the prose; at ≤1400px it moves above the prose as a vertical list. A 12-dot progress readout with percentage sits in the lower right and a floating back-to-top button in the lower left; both step aside when the footer enters view
+- Code blocks get a copy button (with a failure message); inline images open in a lightbox that pages through multiple shots with ←/→; Esc or clicking outside the reading panel returns to the list
+- The narrow-screen menu is a full-screen drawer: every destination carries a one-line description, the current page gets a dot and heavier weight, and a quick-action row sits below; it closes on any route change (including back/forward). Every modal traps focus and returns it to the trigger on close
 
 **Degradation and readability**
 
-- `prefers-reduced-motion` has a full static path: trails settle on the steady-state image, transitions do not blur, the vignette is off; touch targets grow to 44px and the smallest type is 11.5px
-- Naked text on a landscape photograph cannot reach WCAG AA (worst measured point 1.0–1.8:1, regardless of gradient shape), so body copy always lands on cards or reading panels; `npm run check:contrast` recomputes the theme tokens against a solid ground before every commit
-- The resident header never uses `backdrop-filter`; glass is reserved for the reading panel (translucent mode) and the navigation drawer
+- `prefers-reduced-motion` has a full static path: fluid and dots each draw a single frame, route transitions are switched off, and transitions and hover have no movement; touch targets grow to 44px and the smallest type is 11.5px
+- No `backdrop-filter` anywhere; overlays (stuck header, settings/search/player cards, drawer) use a 98% opaque panel so text underneath does not ghost through, while resting paper layers stay readable through their own fill
+- `npm run check:contrast` recomputes both themes' body, secondary, interaction and code colours before every commit and substitutes both extremes of all four fluid colours, all against AA/AAA thresholds
 
 ## Three key implementations
 
-### The landscape layer hangs on `App.vue`
+### The fluid layer and its static fallback
 
-<img src="docs/assets/readme/plate-layer-light.svg#gh-light-mode-only" alt="Cross-section of the landscape below the fold: the photo is fully bright only at the top edge and falls back to the page colour from 52% to 100%, with measured contrast for naked text and text on cards" width="920">
-<img src="docs/assets/readme/plate-layer.svg#gh-dark-mode-only" alt="Cross-section of the landscape below the fold: the photo is fully bright only at the top edge and falls back to the page colour from 52% to 100%, with measured contrast for naked text and text on cards" width="920">
+`App.vue` mounts `FluidVeil` at the bottom of the shell (`position: fixed`, `z-index: 0`), with `main` and the footer above it. The shader's time flow is slower than intuition suggests (`u_time * 0.18`); two fbm layers drift in opposite directions, the main ribbon is cut out with a smoothstepped `sin(phase)`, and the tide and bloom run at lower frequencies. A vertical depth factor then weights the bottom of the page, which is why the colour sits low. `FluidVeil` watches the `data-theme` attribute for changes and reads the four colour tokens; without WebGL it never creates a canvas and the CSS static image stays underneath; after context restore it recompiles the shader and rebuilds the size.
 
-The landscape below the fold is a `position: fixed` `.sub-plate` layer in `App.vue`, shared by the home sections and every secondary page. It has to live there: the `fall` transition puts a `filter` on the page root, and `filter` becomes the containing block for `position: fixed` descendants — mounted inside `HomeView` the same layer measured as the `.home` box (587×1629, scrolling along) instead of a still backdrop. The measurements behind these choices live in the comments of `src/App.vue` and `src/lib/plate.js`.
+### The dot-matrix masthead
+
+`DotMasthead` resamples whenever the container size or theme changes: it rasterises the site name into an offscreen mask the size of the canvas, then `sampleDots()` walks the grid at a fixed step, averages alpha coverage per cell and keeps a dot only above the threshold. Each frame draws dots at radius `step × (0.21 + coverage × 0.075)` and opacity `(0.55 + coverage × 0.45)`, with a very slow global brightness breath on top. Phone line splitting, container width and theme changes all trigger resampling; there is a zero-size guard, and hidden tabs or reduced motion never start the rAF loop.
 
 ### The `fall` transition
 
-<img src="docs/assets/readme/fall-timing-light.svg#gh-light-mode-only" alt="Timing of the fall transition: 0.56s entering and 0.38s leaving run in parallel, overlapping for 380ms" width="920">
-<img src="docs/assets/readme/fall-timing.svg#gh-dark-mode-only" alt="Timing of the fall transition: 0.56s entering and 0.38s leaving run in parallel, overlapping for 380ms" width="920">
-
-With the landscape resident across routes, `fall` is the only content transition left: entering and leaving run in parallel rather than `out-in`, and during the 380ms overlap both pages are on stage, both blurred, so they briefly double. Throughout it the star layer must be the same continuously updated pixels: trails are drawn only on the home screen, but keep updating every frame after you leave, so the layer never freezes mid-frame. The home screen has its own case: a pure-opacity cross-fade (0.5s / 0.45s, 450ms overlap) with no scale or blur — it is the tallest page on the site, and the per-frame re-rasterisation of a full-page blur is the most expensive paint here.
-
-One more fix, invisible until you notice it: the router's `scrollBehavior` snaps to the top instantly, while the leaving page still fades for nearly half a second, so navigating from below the fold made the hero photo and masthead flash back once. `before-leave` now records the current scroll offset and shifts the leaving page up by the same amount — through `translate`, not `transform`, because the `fall-out` keyframes animate `transform: scale()` themselves and would override it entirely.
-
-### First-paint order
-
-<img src="docs/assets/readme/hero-load-order-light.svg#gh-light-mode-only" alt="First-paint order: the photo is preloaded by the inline script and releases the rest on load; trail, section data and font slice queue behind it, and so does the lower landscape" width="920">
-<img src="docs/assets/readme/hero-load-order.svg#gh-dark-mode-only" alt="First-paint order: the photo is preloaded by the inline script and releases the rest on load; trail, section data and font slice queue behind it, and so does the lower landscape" width="920">
-
-The landscape photo is the home screen's LCP. The inline first-frame script in `index.html` preloads it for the current theme so it races the stylesheet; at ≤720px it takes the 1800px resample (light 1.45MB → 0.09MB, dark 0.62MB → 0.05MB). The photo starts transparent over a 36px-wide, ~0.5KB blurred stand-in; once it loads the real image fades in over 240ms. The signal is `whenHeroReady()` in `src/lib/hero.js`: it reads the same URL from the `--hero-img` token and waits for `load` again, and a stuck or failed image still releases the page rather than holding it hostage. The masthead is not behind that signal: it is plain text and it is the page's identity, so it enters on the first mounted frame (`font-display: swap`, so no font can hold it). It used to share the photo's signal and sat behind a 1.45MB landscape, while the collections and projects below the fold are synchronous data painted on frame one — an empty top waiting on an image with cards already sitting underneath. That was what read as "the bottom loads before the top".
-
-Everything else queues behind the photo: the trail chunk is prefetched while the photo downloads but mounting still waits for the signal; below-the-fold section data, the phone display serif's CJK slice and the lower landscape image all wait too — desktop fetches it once the photo loads, phone waits for the first scroll (the desktop image used to be fetched from the first frame, ~1.5MB, racing the hero photo for the same downlink). The measurements are in [docs/design.md](docs/design.md) §3 and the comments of `src/App.vue` and `src/components/HorizonHero.vue`.
-
-## Two themes, two plates
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/assets/readme/plate-deep-space.png" alt="Dark plate: concentric star-trail arcs accumulating around the pole, cold blue and warm white with a few amber cores, most of the sky left empty" title="Dark"></td>
-    <td width="50%"><img src="docs/assets/readme/plate-paper.png" alt="Light plate: slate and graphite-blue trails laid over a paper colour, vermilion on the brightest few" title="Light"></td>
-  </tr>
-</table>
-
-<sub>Left dark, right light: two steady-state images from the same parameters. Dark composites additively (`lighter`), light lays ink over a paper colour (`source-over`). The dark theme used to stack three near-black layers, leaving 94% of pixels below level 40; the page ground is now a deep blue night (`#0b0e16`), the landing photo grades at 0.32 → 0.5 (mean luminance 37 → 60, near-black pixels 58% → 26%) and the lower landscape at 0.62 → 0.42 (near-black 97% → 40%); the display gain is ×2.6 dark and ×1.18 light (light had too much ink, not too little light). The plate's own density is unchanged; what moved is the display stage and the ground colours. The dark one then gets a hue-locking highlight compression — all three channels scaled by a single ratio into range, so the cold blue and vermilion are not clipped channel-by-channel into cream.</sub>
+Page changes run the `fall` transition in parallel: the entering page runs `fall-in 0.56s ease-out` from 12px below and transparent to its place; the leaving page runs `fall-out 0.38s ease-in`, fading out only with no displacement, absolutely positioned beneath the newcomer. The home page additionally uses a pure-opacity cross-fade (0.5s in / 0.45s out). Nothing scales, blurs or shifts colour during the transition. Because the router's `scrollBehavior` snaps to the top instantly while the leaving page still fades for nearly half a second, `before-leave` records the current scroll offset and shifts the leaving page up by the same amount, so it fades out from the view the user left. Under reduced motion all transitions are switched off.
 
 ## Run it
 
@@ -137,12 +106,11 @@ The build is the publishing self-check: a wrong date, a misspelled frontmatter k
 | --- | --- |
 | `npm run preview` | Preview `dist/` locally as production would serve it |
 | `npm run title:build` | Rebuild both README title cards (needs Windows + Edge; output committed) |
-| `npm run art:build` | Recompute the two star-trail plates (constants read from source; re-run after changing trail parameters) |
-| `npm run bg:build` | Re-bake the site backdrops (needs local PowerShell; commit the output) |
 | `npm run cover:build` | Bake each roll's `*-src.jpg` into `cover.jpg` |
 | `npm run og:build` | Redraw the share card `public/og.png` |
 | `npm run seo:build` | Re-run RSS and sitemap only |
-| `npm run font:build` · `font:build:didone` | Re-cut the font subsets (output committed, rarely needed) |
+
+`bg:build`, `art:build`, `font:build` and `font:build:didone` still run, but the landscape plates, star-trail figures and self-hosted font subsets they serve are retired from runtime and rarely needed.
 
 ## Adding things
 
@@ -163,11 +131,11 @@ All nine real routes are lazy-loaded, plus a catch-all 404; the header carries 6
 
 | Route | Page |
 | --- | --- |
-| `/` | Home · long-exposure trails |
-| `/blog` | Archive · site-wide counters and tag filters with counts |
-| `/blog/:slug` | Article · auto-inserted cover and image viewer |
+| `/` | Home · fluid paper, dot-matrix masthead and recent updates |
+| `/blog` | Archive · site-wide counters, tag filters and whole-page article list |
+| `/blog/:slug` | Article · reading panel, table of contents and image viewer |
 | `/collections` | Collections overview |
-| `/collections/:slug` | Collection index · a parent aggregates descendants |
+| `/collections/:slug` | Collection index · a parent aggregates descendants and a whole-page article list |
 | `/updates` | Timeline · hand-written plus automatic post entries |
 | `/projects` | Project cards |
 | `/projects/:slug` | Project intro |
@@ -197,7 +165,7 @@ Full steps (DNS, verification, certificate) in [docs/manual.md §4](docs/manual.
 
 **Source code and design** (`src/`, `scripts/`, `docs/`, the visual and interaction design) under [Apache-2.0](LICENSE): free to use, modify, distribute and use commercially, with copyright and licence notices retained and modified files marked as changed. No trademark grant; the "Escaping Notes" name may not be used to imply the author's endorsement.
 
-Fonts come from Noto Serif SC and Playfair Display, both SIL OFL 1.1; terms in [LICENSE-OFL.txt](src/assets/fonts/LICENSE-OFL.txt).
+The font subset files kept in the repository come from Noto Serif SC and Playfair Display, both SIL OFL 1.1; terms in [LICENSE-OFL.txt](src/assets/fonts/LICENSE-OFL.txt). The current runtime uses system font stacks and does not load them.
 
 Provided "as is", without warranty of any kind. Licensing contact: chunqi-yu@outlook.com.
 

@@ -12,30 +12,30 @@
 
 ```text
 BLOG/
-├── index.html          ← 壳层：首帧内联脚本（主题 + 底片模糊 + 卡面档位，都不闪一下；并按当前主题预加载首屏地景）、SEO/OG 元信息
+├── index.html          ← 壳层：首帧内联脚本（主题 + 卡面档位，都不闪一下）、SEO/OG 元信息
 ├── content/posts/      ← 文章：**一篇一个目录**（`<slug>/index.md` + 它的封面与插图），全站文章的唯一来源，构建期整体打包
 ├── public/
-│   ├── plates/ audio/  ← 两个**必须入库**的派生素材目录（重烘命令见 README 的「常用脚本」；文章封面不在这儿，它躺在自己那一卷目录里）
-│   └── favicon.svg  robots.txt  og.png
+│   ├── fluid-light.webp / fluid-deep.webp  ← 流体底纹的静态降级图（**必须入库**，由同一着色器跑一帧导出）
+│   ├── audio/          ← 播放器音频（**必须入库**）
+│   └── plates/         ← 星轨时代遗留，运行时已不读，待作者确认后清理
 ├── scripts/            ← 构建期脚本，按动词分族：build_* / check_*
-│   ├── build_font.mjs        ←   展示层子集字体裁切（依赖 devDep subset-font）
-│   ├── build_font_didone.mjs ←   刊头 Didone 子集裁切（只留大写与空格；源 TTF 在 fonts-src/，不进仓库）
-│   ├── build_seo.mjs         ←   dist/rss.xml、dist/sitemap.xml、public/og.png
-│   ├── build_readme_art.mjs  ←   README 配图：按 StarTrails 常数离线复算
-│   ├── build_plate_bg.ps1 / build_post_covers.ps1  ←  底图与封面烘培（Windows PowerShell）
-│   ├── check_content.mjs     ←   发文门禁与回执（构建会先跑它，红则不出产物）
+│   ├── build_readme_title.ps1  ←   README 标题图（深浅两版）；源文件 docs/assets/readme/title.html
+│   ├── build_seo.mjs           ←   dist/rss.xml、dist/sitemap.xml、public/og.png
+│   ├── build_post_covers.ps1   ←   文章封面烘培（Windows PowerShell）
+│   ├── build_font.mjs / build_font_didone.mjs / build_readme_art.mjs / build_plate_bg.ps1  ← 已退役链路（自托管子集 / 星轨配图 / 地景底图），仍可跑但运行时无人消费
+│   ├── check_content.mjs       ←   发文门禁与回执（构建会先跑它，红则不出产物）
 │   ├── check_doc_refs.py / check_naming.py / check_contrast.mjs  ← 另三道门禁
-│   ├── data/  lib/           ←   脚本输入数据（GB2312 一级字表）／共用模块（PNG 编码器、读卷清单、静态壳的 head 改写）
+│   ├── data/  lib/             ←   脚本输入数据（GB2312 一级字表）／共用模块（PNG 编码器、读卷清单、静态壳的 head 改写）
 ├── docs/               ← design.md 设计依据 · manual.md 本文
-│   └── assets/readme/  ← README 配图
+│   └── assets/readme/  ← README 配图（现役只有标题图两张 + title.html 源文件）
 ├── tests/              ← 零依赖防护网：node --test 的 .mjs 用例，跑 npm test
 └── src/
-    ├── assets/fonts/   ← 自托管子集 woff2（正文衬线按 unicode-range 分片 + 刊头 Didone，均 700 字重）+ OFL 许可
-    ├── components/     ← SiteHeader 顶栏+抽屉 · SiteFooter · HorizonHero 首屏 · StarTrails 星轨 · MusicCard · SettingsCard · SearchCard
+    ├── assets/fonts/   ← 自托管子集 woff2 与 OFL 许可（自托管字体已退出运行时，文件留作历史）
+    ├── components/     ← SiteHeader 顶栏+抽屉 · SiteFooter · FluidVeil 流体底纹 · DotMasthead 点阵刊头 · HorizonHero 首屏 · MusicCard · SettingsCard · SearchCard
     ├── data/           ← 站点自有内容全在这一目录：index.js 是唯一那道门 · narrative.js 文案层 · site.js 站点信息 · 5 份数据（合集/动态/项目/音乐/友链）
-    ├── lib/            ← posts collections feed schema markdown theme storage music plate surface ridge lens shift sky debounce focus exit legacy projects（取数不经这里，走 data/index.js）
+    ├── lib/            ← posts collections feed schema markdown theme storage music surface fluid masthead debounce focus exit legacy projects（取数不经这里，走 data/index.js；hero/plate/wave/sky/ridge/lens/shift 已随星轨退役，待清理）
     ├── router/         ← 10 条路由，全部懒加载
-    ├── styles/site.css ← **唯一的样式表**：基线令牌 + 两套主题 + 全站基元（内部按 §0–§11 分节）
+    ├── styles/site.css ← **唯一的样式表**：基线令牌 + 两套主题 + 全站基元（内部按 §0–§11 分节，见 design.md 卷首）
     └── views/          ← 10 个页面各一个文件，平铺
 ```
 
@@ -43,13 +43,13 @@ BLOG/
 
 - **`src/styles/site.css` 是唯一的样式表**，改外观不碰别的文件。
 - **`src/data/*.js` 是站点内容（动态 / 项目 / 装备 / 友链）的唯一来源**，改内容改这里；它们进界面只经过 `src/data/index.js` 那一道门，所以**加一类内容 = 放一份文件 + 在门上挂一行**，视图那边不用新开一条路。
-- **派生素材要提交**（`public/plates/`、`content/posts/*/cover.jpg`、`public/audio/`），构建机不会重跑烘培脚本。
+- **派生素材要提交**（`public/fluid-light.webp` / `fluid-deep.webp`、`content/posts/*/cover.jpg`、`public/audio/`），构建机不会重跑烘培脚本；`public/plates/` 已不参与构建，无需再重烘。
 
 ---
 
 ## 1. 快速开始（本地运行）
 
-1. 装 Node.js **18 或更高**（推荐 LTS）：nodejs.org 下载一路下一步。装完在 PowerShell 里 `node -v` 能看到版本号即成功。
+1. 装 Node.js **22 或更高**（推荐当前 LTS；`package.json` 的 engines 与 `npm test` 的下界都是 22）：nodejs.org 下载一路下一步。装完在 PowerShell 里 `node -v` 能看到版本号即成功。
 2. 进入项目根目录：
 
    ```powershell
@@ -168,7 +168,7 @@ BLOG/
 - **合集 `/collections`（02 导航位）**：合集清单在 `src/data/collections.js`，每项 `{ slug, title, summary, order?, parent? }`。`parent` 指向另一个合集的 `slug` 就多一层；`order` 决定同级里的先后。文章用 frontmatter 的 `collection` 挂在最末那一层，`order` 决定它在合集里的阅读顺序。`/collections` 是顶层总览，每个合集另有 `/collections/<slug>`；上级合集页会按子集合分组、汇总所有后代的文章。合集 slug 重复、父链不存在或成环、文章挂到不存在的合集，都会在 `npm run check:content` 与构建时被拦下。改合集不必动视图。
 - **项目 `/projects`（04 导航位）**：卡面（`name|desc|year|url`）与详情页的介绍（`detail` 段落 / `points` 要点 / `stack` 技术栈）都写在 `src/data/projects.js` 一处。详情页 URL 由 `name` 现算（`src/lib/projects.js` 的 `projectSlug()`，空格换成连字符、大小写原样），**不另设 slug 字段**——改名等于换 URL，旧链接会落到「这里没有这个项目的介绍」那一态。
 - **关于页的头像**：取 `site.avatar`（外链；换图只改 `src/data/site.js` 那一行）。
-- **抽屉底片**：折线以下那张风景是一张常驻单图（浅色 = `plate-bg-paper4.jpg`，源图在 `plates-src/plate4.jpg`；深色 = `plate-bg-deep.jpg`，由 `plates-src/plate1.jpg` 烘出），**不再轮换**。原「其一 / 其二」两张（源图 plate1 的浅色烘件与 plate3）已于 2026-11-07 撤出轮播，plate3 源图挪去 `photos-src/` 待用。要换景就换源图后跑 `npm run bg:build`，`site.css` §3 的 `--plate-img` 两个主题块各改一份。
+- **流体底纹（原抽屉底片）**：全站背景是一层 WebGL 流体蓝纹理（机制见 design.md §1），无 WebGL 时退回 `public/fluid-light.webp / fluid-deep.webp`。这两张**不是手烘的**：由浏览器对 `src/lib/fluid.js` 的同一着色器跑一帧导出（做法记在 design.md §3.1 退役段的现行说明里），改调色后必须重导一次并核对 `check_contrast.mjs` 的纹理极值判据。`public/plates/` 与 `plates-src/` 是星轨时代遗留，运行时已无人读，待作者确认后清理。
 - **图片**：文章封面躺在自己那一卷的目录里——原图以 `-src.jpg` 收尾丢进 `content/posts/<slug>/`，`npm run cover:build` 就地烘出同目录的 `cover.jpg`（提交进仓库）；正文插图也放同一目录，正文里只写文件名。`public/images/` 这个目录**不存在**，也不需要什么目录：插图跟着卷走。
 - **友情链接**：在 `src/data/friends.js` 的数组里追加 `{ label, url }`（关于页的友链卡，宽屏与 SOCIAL 卡同排、窄屏单列时在其下方）。
 - **碎片（已下线并删除）**：站内**没有** `/fragments` 这条路由、也没有对应视图（现役 10 条路由里不含它）；服务端原有的 `GET/POST /api/fragments` 与 `DELETE /api/fragments/{ts}` 三个端点在 2026-10-16 摘掉（连同 `fragments.json` 的读写），前端零消费方是它们被删的原因。同批删掉的还有 `/api/health`。
@@ -177,7 +177,7 @@ BLOG/
 
 全站只有一台播放器：`<audio>` 与全部状态收在 `src/lib/music.js`，界面上只有顶栏「音乐」按钮点开的那张卡。
 
-- **顶栏「音乐」按钮 → 播放器卡片**（`src/components/MusicCard.vue`，锚在顶栏下沿、右对齐）：卡头 + 关闭键；上一首 / 播放暂停 / 下一首 / 进度 / 音量 / 曲目队列。**关闭键、点卡外或按 Esc 都能收起，焦点回按钮**；没有曲目时按钮置灰。走带三枚按钮的热区是 44×44（中间播放键 48×48），图标与顶栏同一套描边 SVG；播放键走冷蓝，红色只留作"当前曲"的小记号（唱片符号的芯、当前曲名与三根小柱）。左上那枚绕极旋转的弧是星轨符号占位（本地曲目无封面数据），播放时才转。
+- **顶栏「音乐」按钮 → 播放器卡片**（`src/components/MusicCard.vue`，锚在顶栏下沿、右对齐）：卡头 + 关闭键；上一首 / 播放暂停 / 下一首 / 进度 / 音量 / 曲目队列。**关闭键、点卡外或按 Esc 都能收起，焦点回按钮**；没有曲目时按钮置灰。走带三枚按钮的热区是 44×44（中间播放键 56×56），图标与顶栏同一套描边 SVG；播放键是墨色实心圆钮（`--text-0` 底 / `--ink-0` 形），红色只留作"当前曲/播放中"的小记号（唱盘芯、当前曲名与三根小柱）。左上那枚绕极旋转的弧是旧星轨符号占位（本地曲目无封面数据），播放时才转。
 - **续播与系统媒体键**：当前曲与位置存在 `localStorage`（`en-track` / `en-track-progress`），刷新后第一次按播放从上次那一首、那个位置续上；主动换曲一律从头。支持的浏览器里，系统媒体面板的播放 / 暂停 / 上一首 / 下一首 / 进度都接回同一台引擎（Media Session）。音频取不到时卡片显示「无法播放 · 检查音频文件」，不会一直停在「载入中」。
 
 曲目清单在 `src/data/music.js`：每项 `{ title, artist, file }`，音频是仓库内的 `public/audio/*.mp3`（构建后落在 `dist/audio/`）。曲目只进顶栏播放器的队列，站内没有独立的音乐页。
@@ -203,13 +203,13 @@ BLOG/
 
 只有一个文件 `src/styles/site.css`（由 `src/main.js` 一处导入）：基线令牌在前、组件规则在后，两套主题块靠 `html:root` 的 (0,1,1) 特异性覆盖基线 `:root`。（旧版那层 `html[data-skin='neo']` 皮肤网关已于 2026-10-11 退役，别再往里加。）
 
-- **基线 `:root`**：`--ink-0/1/2` 灰阶、`--text-0/1` 文字、`--line` 发丝线、`--font-*` 字体栈、`--measure` 阅读栏宽，以及**四组刻度**——
+- **基线 `:root`**：`--font-mono/serif/sans` 三套系统字体栈、`--measure` 阅读栏宽，以及**四组刻度**——
   - `--space-0…5` 间距（4 / 8 / 16 / 32 / 64 / 96px）
   - `--fs-3xs…4xl` 字号（11.5 → 34px，共 11 档）
   - `--lh-tight/snug/normal/relaxed` 行高（1.35 / 1.6 / 1.75 / 1.9）
   - `--fw-normal/medium/bold` 字重（400 / 600 / 700）
-  - **指针反馈四枚**：`--dur-fast`（0.22s，颜色 / 描边）、`--dur`（0.3s，位移 / 缩放）、`--nudge`（4px，行内右移）、`--lift`（-2px，控件抬起）——见 design.md §4.6。入场动画与开合转场不归这四枚管。
-- **两套主题块**：真正生效的配色——`--cold`（交互与强调 / 蓝移）、`--hot`（当前播放与错误 / 红移）、`--white`（星核高光）、`--shadow`（抬升阴影）、`--panel-frost-bg`（阅读底板在无 `backdrop-filter` 时的兜底）。另有 `--r-sm/--r-md/--r-pill` 三档圆角（没有 `--r-lg`，用到"大圆角"的地方取 `--r-pill`）、`--font-display` 标题字体、`--page-top` 次级页顶部留白、**卡片令牌** `--card-bg/--card-bg-hover/--card-brd/--card-brd-hover/--card-pad/--card-pad-lg`，以及**卡面 resting 的色面** `--card-solid`（深色 `var(--ink-1)` / 浅色 `#ffffff`）——`--card-bg` 默认就取它，`site.css` §3 之后那条 `html[data-card-surface='glass']` 门控块把填充绕回 52%/62% 的半透那一档；档位由设置卡经 `src/lib/surface.js` 拨，**默认是不透底**。`--card-bg` 的消费方不止卡片：`.en-chip`、`.en-field` 与 §6c 的阅读底板 `.en-glass` 都取它，所以那一档开关一次翻满全站表面。
+  - **动态时长一枚**：`--dur-fast` 与 `--dur` 同为 0.24s，管颜色、透明度与 hover 圆点淡入，不再有位移令牌——见 design.md §4.6。入场动画与开合转场不归它管。
+- **根层与主题块**：根层 `html:root` 放方角（`--r-sm/md` 为 0，`--r-pill` 留圆点与唱盘）、`--font-display`（取系统衬线）、`--page-top`、`--card-*` 映射与 `--shift`。两套主题块定义真正生效的配色——`--cold`（交互与强调 / 蓝移）、`--hot`（错误与播放状态 / 红移）、`--fluid-base/--fluid-vein/--fluid-tide/--fluid-bloom/--fluid-fallback`（流体底纹四色与静态底图）、`--text-0/--text-1/--ink-0/--ink-1/--ink-2/--line`。`--shadow` 已钉死 `transparent`（全站无投影）；**纸面令牌** `--paper-bg/--paper-hover`（浅色 55%/68% 白、深色 50%/62% 墨蓝）是 `--card-bg` 的默认来源，即**默认半透明**；设置卡「卡片颜色」选实底时 `html:root[data-card-surface='solid']` 把填充扳回 `--card-solid`（深色 `#152b44` / 浅色 `#ffffff`），档位经 `src/lib/surface.js` 拨。`--card-bg` 的消费方不止卡片：`.en-chip`、`.en-field` 与阅读底板 `.en-glass` 都取它，那一档开关一次翻满全站表面。浮层底 `--panel-bg` 为 98% 高不透明。
 
 改完保存即生效。四条约定：
 
@@ -218,11 +218,11 @@ BLOG/
 3. **不要写裸 `px`**。新样式里的字号、间距、行高、字重都从刻度取；只有控件高度、封面边长、图标盒这类"结构性尺寸"才写字面量。
 4. **新增颜色令牌必须两套主题各定义一份**——漏一份会让使用处那条 `var(...)` 声明整条静默失效（不报错、不红，只是没颜色）。历史上 `--scrim` 漏定义过一次，浅色首页的文字底衬当场消失。
 
-改完跑 `npm run check:contrast`：它从两套主题块重算 WCAG 对比度，文本令牌不达标就退出码非 0。**它核的是令牌对纯色底**，不等于核照片合成底（后者见 design.md §3.3）。
+改完跑 `npm run check:contrast`：它从两套主题块重算 WCAG 对比度，文本令牌与四枚流体纹理色的两端极值都不达标就退出码非 0。
 
 ### 3.1.1 组件库：新页面该用哪些类
 
-全站只有一套组件，都在 `src/styles/site.css`：**按钮**（`en-btn` + `en-btn-sm` 尺寸 × `primary`/`ghost`/`danger`/`quiet` 语义；`quiet` 那一档的字面是等宽仪器字面，不是 sans，见 design.md §4.3）、**筛选与页签**（`en-chip`）、**标签**（`en-tag`）、**输入**（`en-field`，多行用 `textarea.en-field`；`en-chip` 与 `en-field` 的底和边都取 `--card-bg` / `--card-brd`，即与卡片同一块色面，设置卡「卡片颜色」两档一起翻）、**状态提示**（`en-note-ok` / `en-note-err` / `en-note-info`）、**卡片**（`en-card` 一张卡面 + `en-cards` 两列栅格，音乐 / 项目 / 关于 / 文章列表都用它；动态满宽、一条一枚卡，不吃 `en-cards`；带封面的再加 `en-flush`（图贴边）与一格 `en-shot`（3:2 封面，没图时加 `blank` 给斜纹空版））、**阅读底板**（`en-glass`——文章页与项目详情页共用同一块；填充取 `--card-bg`，即与卡片、胶囊、输入框同一块色面，设置卡「卡片颜色」两档一起翻）、**图标**（`en-ico` 单字符符号：`▶ ❚ « » ✦ ✧ ≡ ✕ → ↗ ↑`；方向图标另有 `en-ico-up`，被指到时朝自己那侧让一枚 `--nudge`；**例外**只有描边 SVG `.en-svg`——顶栏右上角那四枚（搜索 / 主题 / 音乐 / 设置，主题那枚两副字形按当前档取一副）与播放器卡片里那枚星轨符号）。
+全站只有一套组件，都在 `src/styles/site.css`：**按钮**（`en-btn` + `en-btn-sm` 尺寸 × `primary`/`ghost`/`danger`/`quiet` 语义；`quiet` 那一档的字面是等宽仪器字面，不是 sans，见 design.md §4.3）、**筛选与页签**（`en-chip`，前导 5px 圆点即选中态）、**标签**（`en-tag`）、**输入**（`en-field`，多行用 `textarea.en-field`；底与边取 `--card-bg` / `--line`，即与卡片同一块色面，设置卡「卡片颜色」两档一起翻）、**状态提示**（`en-note-ok` / `en-note-err` / `en-note-info`）、**卡片**（`en-card` 一张纸面 + `en-cards` 单列栅格；/blog 与合集详情的文章列表共用 `.articles > li > .en-card.article` 整页卡片）、**阅读底板**（`en-glass`——文章页与项目详情页共用；填充取 `--card-bg`，两档一起翻）、**图标**（`en-ico` 单字符符号：`▶ ❚ « » → ↗ ↑`；**例外**只有描边 SVG `.en-svg`——顶栏右上角那四枚（搜索 / 主题 / 音乐 / 设置，主题那枚两副字形按当前档取一副）与播放器卡片里那枚星轨符号）。
 
 - **不要**为某个页面另造按钮、输入框、卡片或提示类。早期 `/login` `/admin` 各自写过一套，现已全部并入上面这些类。
 - 首页章节区是另一套组合：`.dateline` / `.pane` 是章节底卡，`.pick` 是章节面里的带框瓦片（只加边、底透出章节面），两者都不走 `.en-card`，但边 / 角取同一组 `--card-*` 令牌；章节里的动态 / 合集 / 项目条目是行，不是卡。
@@ -235,17 +235,13 @@ BLOG/
 
 | 断点 | 变化 |
 | --- | --- |
-| `1240px` | 顶栏收起昵称（昵称宽度不可控，最先收） |
-| `1280px` | 顶栏收起整条导航，改由汉堡抽屉承载。**加一枚导航就要往上抬约 72px**：单枚实测 67.6px + 4px 间距，同时改 `SiteHeader.vue` 的 CSS 与 `onResize` 两处 |
-| `900px` | 关于页三枚读数 3 列 → 1 列；文章页四枚读数 4 列 → 2 列；首页精选 3 列 → 2 列、首页合集 / 项目两列 → 单列；文章列表 `.cards` 3 列 → 2 列 |
-| `880px` | 共用卡片栅格 `.en-cards` 2 列 → 1 列（项目 / 关于） |
-| `720px` | 手机版：页边距收窄、输入框字号 ≥16px（防 iOS 聚焦放大）、文章列表 `.cards` 收到单列、首页精选收到单列、动态行的圆点+日期一组占一行，正文整行换到其下 |
-| `480px` | 顶栏隐藏品牌文字，只留那枚圆环图标 |
+| `1400px` | 文章页目录从正文右侧竖栏收回正文前的竖排清单 |
+| `1280px` | 顶栏收起整条居中导航，改由汉堡抽屉承载；页头左右内边距收一档。`SiteHeader.vue` 的 CSS 与 `onResize` 共用这一档 |
+| `720px` | 手机版：页边距收窄、点阵刊头断成两行、文章列表与首页章节收单列、动态行日期独占一行、抽屉行距收紧（390×844 不滚动放得下全部菜单） |
+| `480px` | 顶栏隐藏音乐与设置两枚图标钮（收进抽屉快捷操作），点阵圆环缩到 20px |
+| `360px` | 顶栏隐藏圆环与作者署名，只留站名主行 |
 
-另外两类与宽度无关的媒体查询：
-
-- `@media (pointer: coarse)`：触控设备上把按钮 / 胶囊撑到 44px 高，只影响手指，不动鼠标观感。
-- `@media (prefers-reduced-motion: reduce)`：见 §3.3。
+另外 `@media (pointer: coarse)` 在搜索卡与播放器卡里把触控热区补到 44px；`@media (prefers-reduced-motion: reduce)` 见 §3.3。
 
 给新组件加手机适配：
 
@@ -259,18 +255,18 @@ BLOG/
 
 ### 3.3 双主题（深色 / 浅色）与"减弱动态效果"
 
-- 头部主题开关切换，选择自动记住。深色 = 近纯黑夜空，浅色 = 冷灰白档案风，**默认浅色**。**首帧不读系统 `prefers-color-scheme`**——`index.html` 只认「存储值 → 否则浅色」，因为首屏是一张亮底照片，跟着系统翻到深色会变成亮图压在黑底上。
+- 头部主题开关切换，选择自动记住。深色 = 墨蓝夜色，浅色 = 冰蓝纸面，**默认浅色**。**首帧不读系统 `prefers-color-scheme`**——`index.html` 只认「存储值 → 否则浅色」，回头客不该每开一站先被系统口径闪一下。
 - 主题默认值只在 `index.html` 的首帧内联脚本里决定一次（避免首屏闪一下），`src/lib/theme.js` 只读取结果——**不要在别处再写一遍默认逻辑**。它唯一的例外：`data-theme` 压根没写上时补成浅色（只补属性、不写 `localStorage`，否则兜底值会被当成访客的选择永久固化）。这两条由 `tests/theme-default.test.mjs` 钉着，含负向对照。
 - 改浅色配色：`site.css` 的 `html:root[data-theme='out']` 变量块；改深色配色：`html:root:not([data-theme='out'])` 变量块（它同时是 `data-theme` 缺失时的兜底，所以选择器不是 `[data-theme='well']`）。**两套都要改**（§3.1 第 4 条）。
-- 访客系统开启"减弱视觉效果"时，全站动画自动关停、`fall` 转场与晕影取消，星轨装置降级为一次性快进的静态底片，底片轮播停成单张，无需手动处理。
+- 访客系统开启"减弱视觉效果"时，全站动画自动关停、`fall` 转场取消；流体底纹与点阵刊头各只画一帧静态，无需手动处理。
 
 ### 3.4 性能与无障碍约定（改代码时请遵守）
 
-- **动画只动 `opacity` / `transform`**。不要**新增**整页或大面积的 `filter: blur()`——那会每帧重新栅格化整棵子树。两处既有例外：`fall` 转场（换页时的下坠模糊，刻意保留的手感），以及底片的 `--plate-blur`（运行时可调参数，见 design.md §8「首页折线以下」条）。后者的边界条件：**初值 12px = 拉满**，所以默认就会建这层渲染面，只有滑杆拖回 0 时 filter 整条消失；图层向四周多撑 3 倍模糊半径，免得边缘淡进透明露出白边。新组件仍请勿照抄大面积 blur。
-- **不要给常驻悬在画布之上的元素加 `backdrop-filter`**——星轨每动一帧它就要重算背后模糊。实际消费方清单（都落在"瞬时模态"或"长时间阅读面"两类里）：文章页与项目详情页的 `.en-glass`（**只在设置卡「卡片颜色 = 半透明」那一档建**：不透底时板后已被卡面挡死，留着模糊只剩开销）、顶栏抽屉。首页章节区（`.dateline` / `.pane`）是常驻面，**不建**这层模糊：填充走 `--card-bg`，糊感由底片自己的 `--plate-blur` 提供。**常驻顶栏刻意不用** `backdrop-filter`，用高不透明实底。
+- **动画只动 `opacity` / `transform`**。不要**新增**整页或大面积的 `filter: blur()`——那会每帧重新栅格化整棵子树。蓝色重做后这条**没有例外**：`fall` 转场已收成 opacity + 12px 位移，底片模糊滑杆随照片一起退役，文章列表也不再使用景深模糊。
+- **不要给常驻浮在内容之上的元素加 `backdrop-filter`**——流体底纹每 40ms 动一帧，背后模糊就得跟着重算。现状是全站样式表里**一枚都没有**：纸层可读性靠填充本身（浅色 55% 白、深色 50% 墨蓝，对比度由 `check_contrast.mjs` 连纹理极值一起把关），顶栏滚动后也是高不透明实底。新组件请勿再引入这层。
 - **`resize` 一律经 `src/lib/debounce.js` 去抖（150ms）**，因为大多数处理要重建画布或重新测量布局。
 - **不要各自写滚动监听**。滚动深度统一由 `App.vue` 写入 `--shift`（0..1），CSS 里 `var(--shift, 0)`；JS 侧没有镜像（原 `lib/shift.js` 的 `shift.v` 只服务星轨已删的非交互分支，2026-11-01 随之删除）。`scrollHeight` 会强制同步布局，绝不能每帧读。
-- **星轨那几条数值约束**（改常量前必读 design.md §3.1 与 §9）：① 往累积缓冲沉积的那笔 alpha 必须乘帧时长比例（`accPass(…, dep, step)`）——漏乘会让高刷屏整体变亮变密，而 60Hz 开发机上看不见；② `DEP` 与 `FADE_*` 是一对，只能同倍率一起动，且 `fd` 不许低于 ~0.1——底片是 RGBA8，`α·fd < 0.5 LSB` 的那一档永远掉不下去；③ 改线宽必须同倍率反向改 `DEP`（单位弧长的墨 = α·lw）；④ 天空的口味常量按主题分档，不许两主题共用一个数，新增这类常量时两档都要各测各的、报结论也报两遍。
+- **流体与点阵的数值约束**（改常量前必读 design.md §1、§3.1 现行说明）：① 流体画布分辨率封顶 `FLUID_DPR=1.25`、帧间隔至少 `FLUID_FRAME_MS=40`，隐藏页签停帧，减弱动效只画一帧；② 四色令牌两套主题各定义一份，改色后重导 `public/fluid-*.webp` 并跑 `check:contrast`；③ 点阵刊头的采样步长随容器宽取 `宽/250`（手机两行 `宽/100`），覆盖率 ≥0.16 才出点，点径 `step×(0.21+coverage×0.075)`；④ 任何新画布都在 `onUnmounted` 里注销观察器、移除监听并停掉 rAF。
 - **焦点与播报**：新增模态 / 浮层请用 `src/lib/focus.js` 的 `trapFocus()` 锁住 Tab 并在关闭时归还焦点；`#main` 带 `tabindex="-1"` 供「跳到内容」使用；路由切换由 `App.vue` 的 `aria-live` 区域播报 `route.meta.t`——**新页面记得在 `src/router/index.js` 写上 `meta.t`**。
 - **详情页的返回不要自己写**：`/blog/:slug` 与 `/projects/:slug` 共用 `src/lib/exit.js` 的 `useDetailExit(列表路径, canExit)`（Esc 与点空白）。再抄一份 Esc 监听就是站内第二套返回机制，`tests/detail-exit.test.mjs` 会红。
 - **触控目标 ≥44px**：直接复用 `.en-btn` / `.en-chip` 就自动满足；只有自己写控件时才需补 `min-height: 44px`。
@@ -433,8 +429,14 @@ Pages 是主线交付：文章用打包版，站点内容来自 `src/data/*.js`�
 
 ## 6. 版本与里程碑
 
-本站当前版本 **v1.5.0**（阅读层重做）。**这一节是写 GitHub Release 正文的取材处**，按版本记"当时交付了什么"；旧版本记录已清理，此后已下线的能力单列在末尾，不要当现状读。
+本站当前版本 **v1.5.0**（阅读层重做），其上待发布一轮「蓝色重做」。**这一节是写 GitHub Release 正文的取材处**，按版本记"当时交付了什么"；旧版本记录已清理，此后已下线的能力单列在末尾，不要当现状读。
 
+- **未发布 · 蓝色重做**
+  - 首页——星轨 / 地景照片 / 波脊 / 暗带 / 底片模糊整体退役；`FluidVeil` WebGL 流体底纹（四色、DPR 1.25、40ms 帧间隔、隐藏停帧、减弱动效单帧、静态 WebP 降级）与 `DotMasthead` 点阵刊头（Trebuchet MS 700 采样、手机两行、80ms 呼吸）；首页章节收成 720px 居中纸层卡片（此刻 / 精选 / 最近动态 / 最近合集 / 最近项目）；顶栏品牌换 10 点圆环 + 衬线站名 + 作者署名，导航绝对居中，手机抽屉收紧行距。
+  - 列表与阅读——`/blog` 与合集详情改整页文章卡片，删除 `DepthList` 与框内滚动 / 吸附 / 景深模糊；子合集列表标题归位第一列；文章页浮动进度与回顶在页脚进入视野时让位；`/blog` 读数合并为单行基线对齐。
+  - 外观——方角无描边无投影；纸层默认半透明（浅色 55% 白 / 深色 50% 墨蓝），设置卡只留「卡片颜色」半透明 / 实底两档；浮层 98% 不透明底避免文字穿透；`--font-display` 回到系统衬线栈、运行时不再加载自托管字体；`fall` 转场去掉缩放 / 模糊 / 色偏，首页改为纯 opacity 交叉淡化；`--panel-bg` 提到 98%。
+  - 文档与配图——README 双语版按现状重写；标题图改用流体静态帧 + 纸层点阵刊头重出；design.md / manual.md 同步现行机制与退役说明；`docs/assets/readme/README.md` 列出撤下的旧图。
+  - 防护网——160 项测试、四道门禁、构建全绿。
 - **v1.5.0 · 阅读层重做**
   - 阅读层——文章页右栏粘顶目录竖栏（`.toc-inner` 粘顶、IntersectionObserver 高亮当前节，卡面保证小字在底片上可读）；代码块复制条（读 `data-lang`、带复制反馈）；灯箱左右翻页与计数（`1 / N`，方向键可翻）；浮动回顶；正文引用底色、星核分隔线、斑马纹表格。窄屏目录改竖直列表（标签独占一行、一条一行、h3 缩进），不再换行 flex 带。
   - 检索——搜索卡重做为命令面板：480px 面板、命中词 `<mark>` 高亮、一行摘要 + 至多三枚标签；方向键选择 + Enter 打开（combobox / `aria-activedescendant`，行仍是真链接），无选择时 Enter 交 `/blog?q=`；空查询显示最近搜索 chips（≤6 条、可清空、存储读不到也不坏）；文案进 `N.search`，底部键位提示条。

@@ -20,6 +20,6 @@ export const site = {
     { name: 'Vue 3', note: '视图层与响应式；运行时只依赖它和 vue-router' },
     { name: 'Vite', note: '两档跑法：dev 热更 / build 产出 dist（含静态壳与 feed）' },
     { name: 'GitHub Actions', note: 'push 即构建并发布到 Pages' },
-    { name: 'Canvas 2D', note: '星轨逐帧绘制，无 WebGL、无图表库' },
+    { name: 'WebGL / Canvas 2D', note: '流体蓝纹理与点阵刊头；无渲染库，支持静态降级与减弱动效' },
   ],
 }

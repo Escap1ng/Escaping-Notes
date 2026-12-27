@@ -28,20 +28,37 @@ test('归档页没有第二格搜索框，但 ?q= 仍然是落地页', () => {
   assert.match(card, /path: '\/blog', query: \{ q: q\.trim\(\) \}/, '「看全部」不再把词交给 /blog')
 })
 
-test('归档页四枚读数与带计数的胶囊都在', () => {
+test('归档页保留四项轻量读数与带计数的标签', () => {
   const blog = src(BLOG)
-  for (const k of ['文章 · POSTS', '标签 · TAGS', '总字数 · WORDS', '最近更新 · LATEST']) {
-    assert.ok(blog.includes(`'${k}'`), `读数少了一枚：${k}`)
+  for (const k of ['posts', 'tags', 'words', 'latest']) {
+    assert.ok(blog.includes(`k: N.archive.${k}`), `读数少了一项：${k}`)
   }
-  assert.equal((blog.match(/class="en-card stat/g) || []).length, 1, '读数卡改成了逐枚写死，不再由 stats 循环产出')
-  assert.match(blog, /<span class="n">\{\{ t\.count/, '胶囊里的计数没了：只剩标签名读不出哪类多')
+  assert.match(blog, /\.stats \{[^}]*display: flex;[^}]*flex-wrap: wrap/)
+  assert.match(blog, /\.stat \{[^}]*align-items: baseline;[^}]*white-space: nowrap/)
+  assert.match(blog, /class="sv">\{\{ s\.v \}\}<\/span>/)
+  assert.doesNotMatch(blog, /s\.wide|\.sv\.wide|POSTS|TAGS|WORDS|LATEST/)
+  assert.equal((blog.match(/class="stat"/g) || []).length, 1, '读数应当由 stats 循环产出')
+  assert.match(blog, /class="n en-mono">\{\{ t\.count/, '标签的计数没了')
   assert.match(blog, /清除筛选/, '筛过了却没有清除的出口')
+})
+
+test('刊头复用站名与作者，点阵标记与导航没有仪器编号', () => {
+  const h = src(HEADER)
+  assert.match(h, /<svg class="mark" viewBox="0 0 26 26" aria-hidden="true"/)
+  assert.match(h, /Array\.from\(\{ length: 10 \}/)
+  assert.match(h, /Math\.cos\(a\)/)
+  assert.match(h, /Math\.sin\(a\)/)
+  assert.match(h, /v-for="\(dot, i\) in brandDots"/)
+  assert.match(h, /class="brand-name">\{\{ content\.site\.name \}\}/)
+  assert.match(h, /class="brand-author"> · \{\{ content\.site\.author \}\}/)
+  assert.doesNotMatch(h, /item\.code|class="code"/)
+  assert.match(h, /:aria-current="i === activeIdx \? 'page'/)
 })
 
 test('顶栏挂了 / 与 Ctrl/⌘+K，且成对注销', () => {
   const h = src(HEADER)
   assert.match(h, /function onHotkey/, '快捷键处理函数没了')
-  assert.match(h, /k === 'k'/, "Ctrl/⌘+K 那一支没了")
+  assert.match(h, /toLowerCase\(\) === 'k'/, "Ctrl/⌘+K 那一支没了")
   assert.match(h, /e\.key === '\/'/, "裸按 / 那一支没了")
   assert.match(h, /isContentEditable/, '没判"是不是在往框里打字"：输入框里的 / 会被吞掉')
   const on = (h.match(/addEventListener\('keydown', onHotkey\)/g) || []).length
