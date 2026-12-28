@@ -455,7 +455,7 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.post { max-width: 984px; }
+.post { max-width: calc(var(--prose-measure) + var(--space-3) * 4); }
 .reading-progress { position: fixed; right: var(--space-3); bottom: var(--space-3); z-index: 55; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); background: var(--panel-bg); }
 .progress-dots { display: flex; gap: 5px; }
 .progress-dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--line); }
@@ -470,7 +470,7 @@ onUnmounted(() => {
   gap: var(--space-2);
 }
 
-/* 骨架盒自己不做宽度——.en-glass 全局规则已带 max-width: min(1280px, 94vw) 与 auto 边距，
+/* 骨架盒自己不做宽度——.en-glass 全局规则已带 max-width（正文栏 + 左右内边距）与 auto 边距，
    别再叠一层把板间距算重 */
 .skel article {
   display: flex;
@@ -590,9 +590,10 @@ onUnmounted(() => {
    为什么不挤进板内：正文栏宽 --measure = --prose-size × 44 是 §6c 量过的（一行恒 44 汉字），
    在板内切一列出来等于把正文压窄，那是 §9 早否掉的"右浮栏破版"。挂到板外则正文一寸没动。
    宽度与断点是算出来的，不是挑的：栏宽 160 + 间距 16 = 176px 边槽，
-   底板在有右栏那一档收到 1040px（§6c 默认 1280），于是临界视口 = 1040 + 2×176 = 1392px。
-   取 1400px 作断点：1440 及以上的主流桌面都看得到右栏。
-   底板收窄不伤正文：最宽正文栏 --measure = 20×44 = 880，加左右各 32 内边距 = 944 < 1040。
+   底板 = 正文栏 + 左右各一档内边距 = 880 + 64 = 944px（§6c 从正文栏反推，不另挑数），
+   于是临界视口 = 944 + 2×176 = 1296px < 断点 1401px，右栏必定放得下。
+   板宽既然从正文栏反推，"收窄底板伤正文"这一档在本页不成立：最宽正文栏 = 20×44 = 880，
+   加左右各 32 内边距 = 944，正是板宽。
    表面：内层坐一张卡面（--card-bg / --card-brd / --r-md，与页头卡同一配方）。
    第一版不铺底、只画左发丝线，实拍里灰字压在亮底片上读不出来——§9 第 2 条那笔债
    （裸字压照片到不了 AA，与形状无关）原样复发。项目自己的既定修法就是"字换地方坐"：
@@ -676,13 +677,13 @@ onUnmounted(() => {
   padding-left: var(--space-1);
 }
 
-/* 有右栏的那一档：底板收到 1040px，把右边那条 176px 边槽让出来（算法见上）。
-   只在这一档收，别的宽度上底板仍是 §6c 的 min(1280px, 94vw)。
-   .post 也相应放宽：1040 + 右栏 176 + .en-shell 左右各 32 = 1280。 */
+/* 有右栏的那一档：底板不动（仍是 §6c 的正文栏 + 左右各一档内边距 = 944），右栏挂在板外
+   那条 176px 边槽里。临界视口 = 944 + 2×176 = 1296 < 1401，所以断点取 1401 时右栏必定放得下。
+   .post 相应放宽：944 + 右栏 176 + .en-shell 左右各 32 = 1184。 */
 @media (min-width: 1401px) {
-  .post { max-width: 1160px; }
+  .post { max-width: 1184px; }
   .post :deep(.en-glass) {
-    max-width: 920px;
+    max-width: 944px;
     margin-left: 0;
     margin-right: calc(160px + var(--space-2));
   }

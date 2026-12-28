@@ -28,6 +28,12 @@
   --fw-medium: 600;
   --fw-bold: 700;
   --measure: 68ch;
+  /* 内容列：所有页面共用的那一栏。62vw 让它在 1161px 视口起长、1677px 封顶 1040，
+     窄屏一律停在 720——小屏一寸不让，大屏不再空出两侧各 600px 的白。 */
+  --col: clamp(720px, 62vw, 1040px);
+  /* 正文栏：字号与栏宽一起长，一行恒 44 汉字（只放栏不放字，宽屏会读成一行 60 字）。
+     阅读底板与文章/项目页根都从这一枚推出来，别在别处再写一遍 ×44。 */
+  --prose-measure: calc(var(--prose-size) * 44);
 }
 
 /* ---------- 1. 根层令牌：方角、时长、纸面与滚动契约 ---------- */
@@ -158,7 +164,7 @@ main { position: relative; z-index: 2; min-height: calc(100svh - 128px); }
 main.en-sub { min-height: 100svh; padding-bottom: var(--space-5); }
 .en-shell {
   position: relative;
-  max-width: 784px;
+  max-width: calc(var(--col) + var(--space-3) * 2);
   margin: 0 auto;
   padding: var(--page-top) var(--space-3) var(--space-5);
 }
@@ -284,8 +290,8 @@ a.en-card:hover, a.en-card:focus-visible { background: var(--card-bg-hover); col
 html:root .en-glass {
   position: relative;
   z-index: 1;
-  --measure: calc(var(--prose-size) * 36);
-  max-width: 920px;
+  --measure: var(--prose-measure);
+  max-width: calc(var(--prose-measure) + var(--space-3) * 2);
   margin: 0 auto;
   padding: var(--space-4) var(--space-3);
   border: 0;

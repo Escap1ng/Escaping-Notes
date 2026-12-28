@@ -73,7 +73,7 @@ onUnmounted(() => clearInterval(clk))
 <style scoped>
 .home { position: relative; isolation: isolate; }
 .drawer { padding: var(--space-3) var(--space-3) var(--space-5); scroll-margin-top: 104px; }
-.content { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.content { max-width: var(--col); margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
 .dateline, .pane { background: var(--card-bg); padding: var(--space-3); }
 .dateline { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .dl-k { font-size: var(--fs-sm); }

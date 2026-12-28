@@ -24,7 +24,7 @@ watch(p, (v) => { if (v) document.title = v.name === content.site.name ? v.name 
   </section>
 </template>
 <style scoped>
-.project { max-width: 984px; }
+.project { max-width: calc(var(--prose-measure) + var(--space-3) * 4); }
 .head, .block-eyebrow, .stack-line, .exit { max-width: var(--measure); margin-inline: auto; }
 .head { display: flex; flex-direction: column; gap: var(--space-2); }
 .head .en-h2, .head .en-lede { margin: 0; }

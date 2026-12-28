@@ -75,6 +75,16 @@ function railTier(vue) {
   return { breakpoint: num(q[1]), plate: plate ? num(plate[1]) : null }
 }
 
+// 正文栏的算法只有一处：site.css §1 的 --prose-measure = --prose-size × 每行字数。
+// 这两个数从源码读，不在测试里重抄一遍——改了实现忘了改尺子，这条判据就假绿了。
+function readingColumn() {
+  const fsXl = num(CSS.match(/--fs-xl:\s*([\d.]+)px/)?.[1])
+  const chars = num(CSS.match(/--prose-measure:\s*calc\(var\(--prose-size\)\s*\*\s*(\d+)\)/)?.[1])
+  const pad = num(CSS.match(/--space-3:\s*(\d+)px/)?.[1])
+  assert.ok(fsXl && chars && pad, '读不到正文栏的字号上限、每行字数或板内边距')
+  return { fsXl, chars, pad, measure: fsXl * chars }
+}
+
 // 剥注释：判据量的是实现，不是说明文字。
 // 文档里写一句"那版 --toc-h 已撤"不该让"不许复活"这条假红（detail-exit 同款做法）。
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/[^\n]*/g, '$1')
@@ -114,12 +124,9 @@ test('右栏不会被 overflow-x: clip 裁掉：底板 + 两条边槽 ≤ 断点
   )
 })
 
-test('底板收窄后仍容得下最宽正文栏：36 字 × 字号上限 + 左右内边距', () => {
+test('底板收窄后仍容得下最宽正文栏：每行字数 × 字号上限 + 左右内边距', () => {
   const t = railTier(VUE)
-  const fsXl = num(CSS.match(/--fs-xl:\s*([\d.]+)px/)?.[1])
-  assert.ok(fsXl, '读不到 --fs-xl')
-  const measure = fsXl * 36 // §6c：--measure = --prose-size × 36
-  const pad = 32 // .en-glass 左右内边距各一档 --space-3
+  const { measure, pad } = readingColumn()
   assert.ok(
     t.plate >= measure + 2 * pad,
     `底板 ${t.plate} 压窄了正文（需要 ≥ ${measure + 2 * pad}）`,
@@ -171,7 +178,7 @@ test('负向对照：本文件的尺子抓得住我造的假', () => {
   // 改底板宽的假样本：锚到 .en-glass 那一块（不能锚到媒体查询里的第一条 max-width，
   // 那是 .post 的，改了它尺子量的是另一个数）
   const fakePlate = (v) =>
-    VUE.replace(/(:deep\(\.en-glass\)\s*\{\s*max-width:\s*)920px/, `$1${v}px`)
+    VUE.replace(/(:deep\(\.en-glass\)\s*\{\s*max-width:\s*)\d+px/, `$1${v}px`)
 
   // ⑵ 底板放宽到裁切：1280 + 2×176 = 1632 > 1401
   const tooWide = fakePlate(1280)
@@ -180,12 +187,12 @@ test('负向对照：本文件的尺子抓得住我造的假', () => {
   assert.equal(t2.plate, 1280, '假样本没造出被放宽的底板')
   assert.ok(t2.plate + 2 * (g2.width + 16) > t2.breakpoint + 1, '尺子没抓到会被裁切的底板宽')
 
-  // ⑶ 底板收到压窄正文：700 < 720 + 64
-  const tooNarrow = fakePlate(700)
+  // ⑶ 底板收到压窄正文：比"正文栏 + 左右内边距"少一档
+  const need3 = readingColumn().measure + 2 * readingColumn().pad
+  const tooNarrow = fakePlate(need3 - 1)
   const t3 = railTier(tooNarrow)
-  assert.equal(t3.plate, 700, '假样本没造出被收窄的底板')
-  const fsXl = num(CSS.match(/--fs-xl:\s*([\d.]+)px/)?.[1])
-  assert.ok(t3.plate < fsXl * 36 + 64, '尺子没抓到压窄正文的底板宽')
+  assert.equal(t3.plate, need3 - 1, '假样本没造出被收窄的底板')
+  assert.ok(t3.plate < need3, '尺子没抓到压窄正文的底板宽')
 
   // ⑷ 粘顶横带复活（真的写进样式，不是写进注释）
   const revived = `${VUE}\n.post { --toc-h: 56px; }`
