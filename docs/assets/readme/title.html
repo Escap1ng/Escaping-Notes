@@ -1,7 +1,9 @@
 <!doctype html>
 <!-- README 标题图的源文件。改完跑 `npm run title:build`（scripts/build_readme_title.ps1）：
      无头 Edge 按 2000×714 截两版，再转成 JPEG。背景取站点同源的流体静态帧
-     （public/fluid-light.webp / fluid-deep.webp），纸层、点阵刊头与口号按首页排法绘制。 -->
+     （public/fluid-light.webp / fluid-deep.webp），纸层与点阵刊头按首页排法绘制。
+     刊头下面那行是 site.motto「Altiora petamus.」的中文读法「往更高处去。」——
+     图内不写拉丁语，原句留在正文与关于页。 -->
 <meta charset="utf-8">
 <title>README title card</title>
 <style>
@@ -40,9 +42,10 @@
   }
   canvas { display: block; width: 1576px; height: 252px; }
   .motto {
-    margin-top: 26px;
-    font: italic 54px/1.2 Georgia, 'Times New Roman', serif;
-    letter-spacing: 0.02em;
+    margin-top: 30px;
+    font: 500 56px/1.2 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STSong, SimSun, Georgia, serif;
+    letter-spacing: 0.22em;
+    text-indent: 0.22em;
     color: var(--sub);
   }
 </style>
@@ -115,6 +118,6 @@
 <div class="card">
   <div class="paper">
     <canvas id="dots"></canvas>
-    <div class="motto">Altiora petamus.</div>
+    <div class="motto">往更高处去。</div>
   </div>
 </div>
