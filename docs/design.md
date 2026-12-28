@@ -421,20 +421,21 @@ p.sr-only[aria-live] → 路由播报，内容取 route.meta.t
 
 ## 7. 文案层（`src/data/narrative.js`，字段说明）
 
-全站界面文案唯一来源；站点信息在 `site.js`。**文风分工：界面只说人话，隐喻只留在关于页 `aboutBio` 这一处文学位**与主题名「深色 / 浅色」。按钮、眉标、提示、空态一律直陈其物。改文案只改这里。
+全站界面文案唯一来源；站点信息在 `site.js`。**文风分工：界面只说人话**，主题名同样直白为「深色 / 浅色」。按钮、眉标、提示、空态一律直陈其物。改文案只改这里。
+原先「隐喻只留在关于页 `aboutBio` 这一处」的分工已随 2026-12-28 的简介改写撤除：`aboutBio` 现在取的是 `description` 那同一个常量，站内没有文学位了。
 
 | 字段 | 类型 | 用途 |
 | --- | --- | --- |
 | `nav` | Array | 顶部导航 `{to,label,code}`（`code` 是序号，`00` 首页…`05` 关于）。**加一枚导航会把折叠断点顶高一档**：单枚实测 67.6px + 4px 间距，见 `SiteHeader.vue` |
 | `navLabel(to)` | 函数 | 各页 `<h2>` 取的就是 `nav` 里那枚标签，不各抄一份字面量（两处各写一遍，改名只会改到一处） |
-| `heroTitle` / `description` | String / String | 首屏站名（直接渲染，不再打字）与全站摘要（RSS 频道、`index.html` 的三枚 description 与分享卡共用这一句） |
+| `heroTitle` / `description` | String / String | 首屏站名（直接渲染，不再打字）与全站摘要（RSS 频道、`index.html` 的三枚 description、分享卡、关于页自述共用这一句，源码里是同一个 `SITE_LINE` 常量） |
 | `drawer` | Object | 首屏之下章节区的读数与章节名：`clock/featured/recent/collections/projects/all` |
 | `notes` | Object | 各页导语（`archive`） |
 | `hints` | Object | 各页提示语（含合集的读法） |
 | `collection` | Object | 合集页：`crumb` 面包屑起点、`children` / `articles` 两块眉标、`kids` / `posts` 计数（`{n}`）、`position` 篇序（`{i}` / `{n}`）、`back` 返回出口、`lost` 名字对不上那一态、`loading` 取数中的占位句 |
 | `projects` | Object | 项目详情页：`points` / `stack` 两块眉标，`repo` 仓库按钮，`back` 返回出口，`lost` 名字对不上那一态 |
 | `lightbox` | Object | 文章页灯箱标签：`aria`/`close`/`prev`/`next`/`keys`（原先与 `/gallery` 的轮播框共用，映像模块下线后只有这一处，别再各抄一份）。**2026-11-16 起 `prev`/`next`/`keys` 重新有了消费方**：灯箱补了左右翻页（见 §8 文章页条），这三个字段不再是死文案 |
-| `aboutBio` | String | 关于页自述——**唯一一处文学位** |
+| `aboutBio` | String | 关于页自述——与 `description` 同一个 `SITE_LINE` 常量，**别再在这里另写一句**（2026-12-28 前这里是唯一一处文学位） |
 | `reader` | Object | 文章页：`copy`/`copied`（复制链接两态）/`endsAria`（上下篇导航的无障碍名）/`imgAlt`（插图灯箱 alt）/`toc`（目录眉标）/`codeCopy`·`codeCopied`·`codeFail`（代码块复制钮三态，2026-11-16 新增；`codeFail` 是非安全上下文里剪贴板不可用时那一句） |
 | `postEnd` / `postPrev` / `postNext` | Object / String | 文章页出口与上下篇锚点（`← 上一篇` / `下一篇 →`） |
 | `search` | Object | 搜索卡（2026-11-17 重做收归）：`aria`/`placeholder`/`close`/`loading`/`idle`/`hits`（`{n}`）/`all`（`{n}`）/`recent`/`clear`/`keys`/`enter`。状态行沿用全站 `//` 仪器前缀；空结果仍复用 `N.empty.search` |
