@@ -15,6 +15,7 @@
   "og:build": "node scripts/build_seo.mjs --og",
   "art:build": "node scripts/build_readme_art.mjs",
   "title:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build_readme_title.ps1",
+  "figs:build": "node scripts/build_readme_figs.mjs",
   "bg:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build_plate_bg.ps1",
   "cover:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build_post_covers.ps1",
   "seo:build": "node scripts/build_seo.mjs",
