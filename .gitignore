@@ -16,6 +16,11 @@ vibe_images/
 # 截图清完只剩 measure/ 里那几支探针，其中 quant-plate.mjs / line-probe.mjs 是 design.md 点名的
 # 复算依据（check_doc_refs.py 为它们单开了 OFFREPO_PROBES 口子）
 docs/assets/mock/
+# 首页改稿期的截图与量宽工作区（headless Edge 的 profile、dev 日志都落这一带）：与上面同一口径，
+# 只对当轮改稿有用。2026-12-28 清过一次，同批送回收站的还有 docs/superpowers/——那是 2026-12-25
+# 视觉语汇重写的设计稿，从未进过版本库，「灰绿单色族」的裁决已被 12-27 的蓝色重做推翻，
+# 现行机制在 docs/design.md §6–§8，要找回那份原稿只能去回收站。
+.preview-shots/
 # 聊天/下载工具落在根目录的散图（内容哈希命名，非站点资源）
 /*.jpg
 /*.jpeg
